@@ -884,49 +884,53 @@
   .hero-unit {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     position: relative;
-    transition: transform 0.18s cubic-bezier(0.2, 1.5, 0.4, 1);
+    z-index: 2;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .hero-unit.swing {
-    animation: heroDash 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+    animation: heroDash 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
   .hero-unit.oops {
-    animation: shake 0.35s;
+    animation: shake 0.4s;
   }
   @keyframes heroDash {
     0% { transform: translateX(0) scale(1); }
-    45% { transform: translateX(64px) translateY(-10px) scale(1.12); }
-    70% { transform: translateX(54px) scale(1.05); }
+    28% { transform: translateX(135px) translateY(-10px) scale(1.1); }
+    45% { transform: translateX(145px) translateY(0) scale(1.15); }
+    72% { transform: translateX(145px) translateY(0) scale(1.12); }
     100% { transform: translateX(0) scale(1); }
   }
   .hammer-svg {
-    transform-origin: bottom left;
-    transition: transform 0.15s;
+    transform-origin: 18px 28px;
   }
   .hero-unit.swing .hammer-svg {
-    animation: hammerHit 0.45s ease;
+    animation: hammerHit 1.45s ease forwards;
   }
   @keyframes hammerHit {
-    0% { transform: rotate(-20deg); }
-    45% { transform: rotate(55deg) scale(1.2); }
-    100% { transform: rotate(0deg); }
+    0% { transform: rotate(0deg); }
+    24% { transform: rotate(-45deg) scale(1.15); }
+    42% { transform: rotate(65deg) scale(1.3); }
+    65% { transform: rotate(45deg) scale(1.15); }
+    100% { transform: rotate(0deg) scale(1); }
   }
   .target-block {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    transition: transform 0.2s;
+    z-index: 2;
   }
   .target-block.hit {
-    animation: blockSmash 0.45s ease;
+    animation: blockSmash 1.1s ease 0.45s forwards;
   }
   @keyframes blockSmash {
     0% { transform: scale(1); }
-    35% { transform: scale(1.2) rotate(12deg); }
-    70% { transform: scale(0.85) rotate(-8deg); }
-    100% { transform: scale(1); }
+    18% { transform: scale(1.35) rotate(14deg); }
+    40% { transform: scale(0.8) rotate(-12deg); }
+    65% { transform: scale(1.15) rotate(6deg); }
+    100% { transform: scale(1) rotate(0deg); }
   }
   .combo-pill {
     background: var(--yellow-soft);
@@ -936,26 +940,29 @@
     font-size: 13px;
     padding: 4px 10px;
     border-radius: 999px;
+    z-index: 1;
   }
   .bang-text {
     position: absolute;
-    left: 50%;
+    left: 58%;
     top: 50%;
     transform: translate(-50%, -50%) scale(0);
     font-family: var(--font-title);
     font-size: 26px;
     color: #EA580C;
-    text-shadow: 0 2px 0 #FFF;
+    text-shadow: 0 2px 0 #FFF, 0 0 8px rgba(255,255,255,0.9);
     pointer-events: none;
     z-index: 5;
+    white-space: nowrap;
   }
   .bang-text.pop {
-    animation: bangPop 0.65s ease forwards;
+    animation: bangPop 1.2s ease 0.45s forwards;
   }
   @keyframes bangPop {
-    0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
-    50% { transform: translate(-50%, -80%) scale(1.3); opacity: 1; }
-    100% { transform: translate(-50%, -115%) scale(1); opacity: 0; }
+    0% { transform: translate(-50%, -40%) scale(0.3); opacity: 0; }
+    20% { transform: translate(-50%, -60%) scale(1.3); opacity: 1; }
+    75% { transform: translate(-50%, -75%) scale(1.15); opacity: 1; }
+    100% { transform: translate(-50%, -95%) scale(1); opacity: 0; }
   }
 
   /* Result Modal / View */
@@ -1392,20 +1399,28 @@ if (state.todayDate !== TODAY_KEY) {
 
 /* ---------- Sound (Web Audio + Speech) ---------- */
 let audioCtx = null;
-function playTone(freqs, dur = 0.11) {
-  if (!state.sound) return;
+function unlockAudio() {
   if (typeof AudioContext === 'undefined' && typeof webkitAudioContext === 'undefined') return;
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!audioCtx) audioCtx = new Ctx();
     if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+document.addEventListener('pointerdown', unlockAudio, { passive: true });
+
+function playTone(freqs, dur = 0.12) {
+  if (!state.sound) return;
+  unlockAudio();
+  if (!audioCtx) return;
+  try {
     freqs.forEach((f, idx) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = 'sine';
+      osc.type = 'triangle';
       osc.frequency.value = f;
       const t = audioCtx.currentTime + idx * dur;
-      gain.gain.setValueAtTime(0.14, t);
+      gain.gain.setValueAtTime(0.28, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -1414,19 +1429,26 @@ function playTone(freqs, dur = 0.11) {
     });
   } catch (e) {}
 }
+function sfxSmash() {
+  playTone([180, 120, 523.25, 659.25, 783.99], 0.08);
+}
 function sfxOk() { playTone([523.25, 659.25, 783.99], 0.09); }
-function sfxBad() { playTone([260, 210], 0.14); }
+function sfxBad() { playTone([260, 190], 0.14); }
 function sfxFanfare() { playTone([523.25, 659.25, 783.99, 1046.5], 0.12); }
 
 function speak(text, lang = 'ko-KR') {
-  if (!state.sound || !('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang;
-    u.rate = 0.92;
-    window.speechSynthesis.speak(u);
-  } catch (e) {}
+  if (!state.sound) return;
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      u.rate = 0.9;
+      u.volume = 1;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  playTone([480, 600], 0.06);
 }
 
 /* ---------- Custom SVG Picture Library ---------- */
@@ -1733,10 +1755,10 @@ document.getElementById('soundToggle').onclick = () => {
 };
 
 /* ---------- Quiz Runner ---------- */
-let quiz = { subj: 'ko', list: [], idx: 0, score: 0, combo: 0, qStart: 0, locked: false, typed: '' };
+let quiz = { subj: 'ko', list: [], idx: 0, score: 0, combo: 0, qStart: 0, locked: false, hadWrong: false, typed: '' };
 
 function startQuiz(subj) {
-  quiz = { subj, list: buildQuestions(subj, state.stage), idx: 0, score: 0, combo: 0, qStart: Date.now(), locked: false, typed: '' };
+  quiz = { subj, list: buildQuestions(subj, state.stage), idx: 0, score: 0, combo: 0, qStart: Date.now(), locked: false, hadWrong: false, typed: '' };
   showView('viewStudy');
   renderQuestion();
 }
@@ -1746,6 +1768,7 @@ function retrySame() { startQuiz(quiz.subj); }
 function renderQuestion() {
   const q = quiz.list[quiz.idx];
   quiz.locked = false;
+  quiz.hadWrong = false;
   quiz.typed = '';
   quiz.qStart = Date.now();
   const isBoss = (quiz.idx === 4 || quiz.idx === 9);
@@ -1755,6 +1778,7 @@ function renderQuestion() {
   document.getElementById('targetLabel').textContent = isBoss ? '보스 블록!' : '문제 블록';
   document.getElementById('comboPill').textContent = quiz.combo >= 2 ? `🔥 ${quiz.combo}콤보!` : '⚡ 힘내라!';
   document.getElementById('bangText').className = 'bang-text';
+  document.getElementById('nextBtn').style.display = 'none';
   document.getElementById('studyFill').style.width = `${((quiz.idx + 1) / 10) * 100}%`;
   document.getElementById('studyCount').textContent = `${quiz.idx + 1} / 10`;
   document.getElementById('qTag').textContent = q.tag;
@@ -1792,63 +1816,79 @@ function submitKeypad() {
 }
 
 function pickChoice(btn, val) {
-  if (quiz.locked) return;
+  if (quiz.locked || btn.disabled) return;
   const q = quiz.list[quiz.idx];
   const ok = val === q.answer;
-  btn.classList.add(ok ? 'correct' : 'wrong');
-  if (!ok) {
-    document.querySelectorAll('.choice-btn').forEach(b => {
-      if (b.textContent === q.answer) b.classList.add('correct');
-    });
+  if (ok) {
+    btn.classList.add('correct');
+    handleResult(true);
+  } else {
+    btn.classList.add('wrong');
+    btn.disabled = true;
+    handleResult(false);
   }
-  handleResult(ok);
 }
 
 function handleResult(ok) {
-  quiz.locked = true;
   const q = quiz.list[quiz.idx];
-  const fast = (Date.now() - quiz.qStart) <= 6000;
-  state.stats.solved += 1;
   const hero = document.getElementById('heroUnit');
   const tgt = document.getElementById('targetBlock');
   const bang = document.getElementById('bangText');
+  const fb = document.getElementById('feedbackBar');
 
-  if (ok) {
-    quiz.score += 1;
-    quiz.combo += 1;
-    const bonus = fast ? 1 : 0;
-    state.stats.correct += 1;
-    state.stars += (1 + bonus);
-    lsSet('daeeun_stars', state.stars);
-    sfxOk();
-    hero.classList.remove('swing'); void hero.offsetWidth; hero.classList.add('swing');
-    tgt.classList.remove('hit'); void tgt.offsetWidth; tgt.classList.add('hit');
-    bang.textContent = fast ? '⚡ 번개망치 쾅!! +2⭐' : '🔨 쾅!! +1⭐';
-    bang.classList.remove('pop'); void bang.offsetWidth; bang.classList.add('pop');
-    document.getElementById('targetEmoji').textContent = '💥';
-    document.getElementById('comboPill').textContent = `🔥 ${quiz.combo}콤보!`;
-  } else {
+  if (!ok) {
+    quiz.hadWrong = true;
     quiz.combo = 0;
+    quiz.typed = '';
+    const el = document.getElementById('keypadAns');
+    if (el) el.textContent = '?';
     sfxBad();
     hero.classList.remove('oops'); void hero.offsetWidth; hero.classList.add('oops');
-    document.getElementById('comboPill').textContent = '💪 다시 도전!';
+    document.getElementById('comboPill').textContent = '💪 한 번 더!';
     const label = q.label || q.answer;
     if (!state.mistakes.includes(label)) {
       state.mistakes = [label, ...state.mistakes].slice(0, 12);
       lsSet('daeeun_mistakes', state.mistakes);
     }
+    fb.className = 'feedback-bar show bad';
+    document.getElementById('feedbackText').textContent = '아쉬워요! 다시 한 번 골라 볼까? 💪';
+    document.getElementById('nextBtn').style.display = 'none';
+    return;
   }
+
+  quiz.locked = true;
+  const fast = !quiz.hadWrong && (Date.now() - quiz.qStart) <= 6000;
+  state.stats.solved += 1;
+  if (!quiz.hadWrong) {
+    quiz.score += 1;
+    state.stats.correct += 1;
+  }
+  quiz.combo += 1;
+  const bonus = fast ? 1 : 0;
+  state.stars += (1 + bonus);
+  lsSet('daeeun_stars', state.stars);
   lsSet('daeeun_stats', state.stats);
 
   if (quiz.subj === 'ko') { state.todayKo += 1; lsSet('daeeun_today_ko', state.todayKo); }
   if (quiz.subj === 'math') { state.todayMath += 1; lsSet('daeeun_today_math', state.todayMath); }
   if (quiz.subj === 'en') { state.todayEn += 1; lsSet('daeeun_today_en', state.todayEn); }
 
-  const fb = document.getElementById('feedbackBar');
-  fb.className = 'feedback-bar show ' + (ok ? 'ok' : 'bad');
-  document.getElementById('feedbackText').textContent = ok
-    ? (fast ? '번개 망치 쾅!! 보너스 별 +2 ⭐' : '망치 쾅!! 정답이에요 +1 ⭐')
-    : `아쉬워요! 정답은 "${q.answer}" 예요.`;
+  hero.classList.remove('swing'); void hero.offsetWidth; hero.classList.add('swing');
+  tgt.classList.remove('hit'); void tgt.offsetWidth; tgt.classList.add('hit');
+  bang.textContent = fast ? '⚡ 번개망치 쾅!! +2⭐' : '🔨 쾅!! +1⭐';
+  bang.classList.remove('pop'); void bang.offsetWidth; bang.classList.add('pop');
+  document.getElementById('comboPill').textContent = `🔥 ${quiz.combo}콤보!`;
+
+  setTimeout(() => {
+    sfxSmash();
+    document.getElementById('targetEmoji').textContent = '💥';
+  }, 450);
+
+  fb.className = 'feedback-bar show ok';
+  document.getElementById('feedbackText').textContent = fast ? '번개 망치 쾅!! 보너스 별 +2 ⭐' : '망치 쾅!! 정답이에요 +1 ⭐';
+  setTimeout(() => {
+    document.getElementById('nextBtn').style.display = 'inline-block';
+  }, 1150);
 }
 
 function nextQuestion() {
