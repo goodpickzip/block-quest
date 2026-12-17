@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="대은이네 학습지">
 <meta name="theme-color" content="#2563EB">
-<title>대은이네 학습지</title>
+<title>우리가족 학습지</title>
 <link rel="manifest" href="manifest.json">
 <style>
   :root {
@@ -1252,7 +1252,7 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title" id="brandTitle">대은이네 학습지</div>
+          <div class="brand-title" id="brandTitle">우리가족 학습지</div>
           <div class="brand-sub" id="subHeader">오늘도 차근차근 10문제!</div>
         </div>
       </div>
@@ -1671,8 +1671,8 @@ if (!accounts['대은이']) { accounts['대은이'] = { pw: '170314' }; rawSet('
 if (!accounts['대은이'].pw || accounts['대은이'].pw === '1234') { accounts['대은이'].pw = '170314'; rawSet('daeeun_accounts', accounts); }
 let adminPin = rawGet('daeeun_admin_pin', '123456');
 if (adminPin === '1234' || adminPin === '170314') { adminPin = '123456'; rawSet('daeeun_admin_pin', '123456'); }
-let currentUser = rawGet('daeeun_cur_user', '대은이');
-if (currentUser && !accounts[currentUser]) { currentUser = '대은이'; rawSet('daeeun_cur_user', currentUser); }
+let currentUser = rawGet('daeeun_cur_user', '');
+if (currentUser && !accounts[currentUser]) { currentUser = ''; rawSet('daeeun_cur_user', ''); }
 
 function userKey(k) {
   return currentUser === '대은이' ? k : `${k}__${currentUser}`;
@@ -2711,7 +2711,7 @@ function renderKingdomStage() {
 
 function getStudyTitle(uid) {
   const u = (uid || '').trim();
-  if (!u) return '우리네 학습지';
+  if (!u) return '우리가족 학습지';
   if (u.endsWith('학습지')) return u;
   if (u.endsWith('네')) return `${u} 학습지`;
   if (['아빠','엄마','아버지','어머니','할아버지','할머니','삼촌','이모','고모'].includes(u)) return `${u}의 학습지`;
@@ -2842,8 +2842,12 @@ document.getElementById('bgmToggle').onclick = () => {
   const vCount = Number(lsGet('daeeun_visit_idx', 0));
   const o = openings[vCount % openings.length];
   const c = cheers[(vCount + Math.floor(vCount / openings.length)) % cheers.length];
-  document.getElementById('welcomeTitle').textContent = o;
-  document.getElementById('welcomeBody').innerHTML = `오늘도 <strong style="color:var(--blue-dark);">${getStudyTitle(uName)}</strong>에 온 걸 환영해!<br>${c}`;
+  if (!currentUser) {
+    document.getElementById('welcomeModal').classList.add('hidden');
+  } else {
+    document.getElementById('welcomeTitle').textContent = o;
+    document.getElementById('welcomeBody').innerHTML = `오늘도 <strong style="color:var(--blue-dark);">${getStudyTitle(uName)}</strong>에 온 걸 환영해!<br>${c}`;
+  }
 })();
 
 document.getElementById('welcomeStartBtn').onclick = () => {
