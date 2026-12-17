@@ -1,0 +1,15 @@
+{
+  "name": "대은이네 학습지",
+  "short_name": "대은이네 학습지",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F4F7FC",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
