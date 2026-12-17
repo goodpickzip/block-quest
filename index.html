@@ -215,15 +215,55 @@
     background: #FACC15; color: #1E293B; border-color: #FEF08A; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
   }
   .rpg-stage {
-    display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; position: relative; z-index: 2;
+    display: grid; grid-template-columns: 124px 1fr; gap: 12px; align-items: center; position: relative; z-index: 2;
   }
   .rpg-scene {
-    background: rgba(255,255,255,0.16); border: 2px solid rgba(255,255,255,0.3);
-    border-radius: 20px; padding: 10px 6px 8px; text-align: center; position: relative;
+    background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(16,185,129,0.28) 78%, rgba(5,150,105,0.45) 100%);
+    border: 2px solid rgba(255,255,255,0.34);
+    border-radius: 20px; height: 112px; padding: 8px 6px; text-align: center; position: relative; overflow: hidden; cursor: pointer;
   }
+  .rpg-sky {
+    position: absolute; top: 5px; left: 0; right: 0; font-size: 13px; opacity: 0.9;
+    animation: skyDrift 7s linear infinite; white-space: nowrap; pointer-events: none;
+  }
+  .rpg-base-live {
+    position: absolute; right: 10px; bottom: 26px; font-size: 36px; line-height: 1;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.25));
+    animation: basePulse 3s ease-in-out infinite;
+  }
+  .rpg-walker {
+    position: absolute; bottom: 24px; left: 8px; font-size: 24px; line-height: 1;
+    animation: patrolWalk 4.8s ease-in-out infinite;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+  }
+  .rpg-walker.hop { animation: heroHop 0.45s ease !important; }
   .rpg-lv-tag {
-    display: inline-block; background: rgba(15,23,42,0.55); color: #FDE047;
-    font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; margin-top: 4px;
+    position: absolute; bottom: 5px; left: 6px; right: 6px;
+    background: rgba(15,23,42,0.65); color: #FDE047;
+    font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 999px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  @keyframes skyDrift {
+    0% { transform: translateX(-22px); }
+    50% { transform: translateX(22px); }
+    100% { transform: translateX(-22px); }
+  }
+  @keyframes basePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  @keyframes patrolWalk {
+    0%   { transform: translateX(0px) translateY(0px); }
+    20%  { transform: translateX(22px) translateY(-6px); }
+    40%  { transform: translateX(46px) translateY(0px); }
+    50%  { transform: translateX(48px) translateY(-9px) scaleX(-1); }
+    75%  { transform: translateX(18px) translateY(-4px) scaleX(-1); }
+    100% { transform: translateX(0px) translateY(0px) scaleX(1); }
+  }
+  @keyframes heroHop {
+    0% { transform: translateY(0) scale(1); }
+    45% { transform: translateY(-22px) scale(1.2); }
+    100% { transform: translateY(0) scale(1); }
   }
   .gauge-list { display: flex; flex-direction: column; gap: 7px; }
   .gauge-row { display: flex; flex-direction: column; gap: 2px; }
@@ -1210,48 +1250,26 @@
         <button class="mode-pill" data-theme="space" onclick="setTheme('space')">🚀 우주 기지</button>
       </div>
       <div class="rpg-stage">
-        <div class="rpg-scene" id="rpgScene">
-          <div style="font-size:36px; line-height:1.1;" id="rpgBaseIcon">🏰</div>
-          <div style="font-size:24px; margin-top:-6px;" id="rpgHeroIcon">🛡️🤖⚔️</div>
+        <div class="rpg-scene" id="rpgScene" onclick="hopVillageHero()">
+          <div class="rpg-sky" id="rpgSky">☁️ &nbsp; ✨ &nbsp; ☁️</div>
+          <div class="rpg-base-live" id="rpgBaseIcon">🏰</div>
+          <div class="rpg-walker" id="rpgHeroIcon">🛡️🤖</div>
           <div class="rpg-lv-tag" id="rpgCastleLv">Lv.1 수습 기사</div>
         </div>
         <div>
-          <div style="font-family:var(--font-title); font-size:17px; margin-bottom:6px;" id="heroHello">안녕, 대은아! 왕국을 키우자!</div>
+          <div style="font-family:var(--font-title); font-size:17px; margin-bottom:8px;" id="heroHello">안녕, 대은아! 왕국을 키우자!</div>
           <div class="gauge-list">
             <div class="gauge-row">
-              <div class="gauge-head"><span>❤️ 한글 EXP</span><span id="hpVal">0문제</span></div>
-              <div class="gauge-track"><div class="gauge-fill hp" id="hpBar" style="width:6%"></div></div>
-            </div>
-            <div class="gauge-row">
-              <div class="gauge-head"><span>💙 수학 EXP</span><span id="mpVal">0문제</span></div>
-              <div class="gauge-track"><div class="gauge-fill mp" id="mpBar" style="width:6%"></div></div>
-            </div>
-            <div class="gauge-row">
-              <div class="gauge-head"><span>✨ 영어 EXP</span><span id="expVal">0문제</span></div>
-              <div class="gauge-track"><div class="gauge-fill exp" id="expBar" style="width:6%"></div></div>
+              <div class="gauge-head"><span id="expMainLbl">⚡ 대은이 경험치 Lv.1</span><span id="expVal">0 / 10</span></div>
+              <div class="gauge-track" style="height:14px;"><div class="gauge-fill exp" id="expBar" style="width:6%"></div></div>
             </div>
           </div>
-          <div style="font-size:11.5px; opacity:0.92; margin-top:7px; font-weight:800;">
+          <div style="font-size:11.5px; opacity:0.92; margin-top:9px; font-weight:800;">
             🔥 연속 학습 <span id="streakNum">1</span>일째 · 오늘 총 <span id="todayTotal">0</span>문제
           </div>
         </div>
       </div>
     </section>
-
-    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px;">
-      <div style="background:var(--card); border:2px solid var(--line); border-radius:16px; padding:10px 8px; text-align:center;">
-        <div style="font-size:11px; color:var(--muted); font-weight:800;">오늘 푼 문제</div>
-        <div style="font-family:var(--font-title); font-size:18px; color:var(--blue-dark); margin-top:2px;" id="kidTodayCount">0문제</div>
-      </div>
-      <div style="background:var(--card); border:2px solid var(--line); border-radius:16px; padding:10px 8px; text-align:center;">
-        <div style="font-size:11px; color:var(--muted); font-weight:800;">지금까지 총</div>
-        <div style="font-family:var(--font-title); font-size:18px; color:var(--green-dark); margin-top:2px;" id="kidTotalCount">0문제</div>
-      </div>
-      <div style="background:var(--card); border:2px solid var(--line); border-radius:16px; padding:10px 8px; text-align:center;">
-        <div style="font-size:11px; color:var(--muted); font-weight:800;">내 랭크</div>
-        <div style="font-family:var(--font-title); font-size:15px; color:var(--orange-dark); margin-top:4px;" id="kidRank">🌱 새싹</div>
-      </div>
-    </div>
 
     <div class="section-head">
       <div class="section-title">🎯 단계 고르기</div>
@@ -1492,12 +1510,17 @@
         <button class="tool-btn primary" onclick="unlockParent()">확인</button>
       </div>
     </div>
-    <div id="parentBody" style="display:none;">
-      <div class="result-stats" style="margin-top:0;">
-        <div class="stat-box"><div class="stat-num" id="pTotal">0</div><div class="stat-lbl">누적 풀이</div></div>
+    <div id="parentBody" style="display:none; max-height:70vh; overflow-y:auto;">
+      <div class="result-stats" style="margin-top:0; grid-template-columns:repeat(2,1fr); gap:8px;">
+        <div class="stat-box"><div class="stat-num" id="pTodayTime">0분 0초</div><div class="stat-lbl">오늘 학습 시간</div></div>
+        <div class="stat-box"><div class="stat-num" id="pTotalTime">0분 0초</div><div class="stat-lbl">누적 학습 시간</div></div>
+        <div class="stat-box"><div class="stat-num" id="pTotal">0</div><div class="stat-lbl">누적 풀이 (오늘 <span id="pToday">0</span>)</div></div>
         <div class="stat-box"><div class="stat-num" id="pAcc">0%</div><div class="stat-lbl">평균 정답률</div></div>
-        <div class="stat-box"><div class="stat-num" id="pToday">0</div><div class="stat-lbl">오늘 풀이</div></div>
       </div>
+      <div style="font-weight:800; font-size:14px; margin:12px 0 6px;">과목별 상세 현황</div>
+      <div id="pSubjectDetail" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:14px;"></div>
+      <div style="font-weight:800; font-size:14px; margin-bottom:6px;">최근 학습 시간·세션 기록</div>
+      <div id="pSessionLog" style="margin-bottom:14px; display:flex; flex-direction:column; gap:6px;"></div>
       <div style="font-weight:800; font-size:14px; margin-bottom:6px;">자주 헷갈린 문제</div>
       <div id="mistakeList" style="margin-bottom:16px;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1530,10 +1553,12 @@ let state = {
   todayKo: lsGet('daeeun_today_ko', 0),
   todayMath: lsGet('daeeun_today_math', 0),
   todayEn: lsGet('daeeun_today_en', 0),
+  todaySec: lsGet('daeeun_today_sec', 0),
   stamps: lsGet('daeeun_stamps', []),
   stickers: lsGet('daeeun_stickers', []),
   mistakes: lsGet('daeeun_mistakes', []),
-  stats: lsGet('daeeun_stats', { solved: 0, correct: 0 }),
+  sessions: lsGet('daeeun_sessions', []),
+  stats: lsGet('daeeun_stats', { solved: 0, correct: 0, totalSec: 0 }),
   sound: lsGet('daeeun_sound', true),
   bgm: lsGet('daeeun_bgm', true),
   dark: lsGet('daeeun_dark', false),
@@ -1542,9 +1567,9 @@ let state = {
 
 if (state.todayDate !== TODAY_KEY) {
   state.todayDate = TODAY_KEY;
-  state.todayKo = 0; state.todayMath = 0; state.todayEn = 0;
+  state.todayKo = 0; state.todayMath = 0; state.todayEn = 0; state.todaySec = 0;
   lsSet('daeeun_today_date', TODAY_KEY);
-  lsSet('daeeun_today_ko', 0); lsSet('daeeun_today_math', 0); lsSet('daeeun_today_en', 0);
+  lsSet('daeeun_today_ko', 0); lsSet('daeeun_today_math', 0); lsSet('daeeun_today_en', 0); lsSet('daeeun_today_sec', 0);
 }
 
 /* ---------- Sound (Web Audio + Speech) ---------- */
@@ -2299,6 +2324,16 @@ function calcSubjLv(solved) {
   return { lv: 100, cur: 505, need: 505 };
 }
 
+function hopVillageHero() {
+  const el = document.getElementById('rpgHeroIcon');
+  if (!el) return;
+  el.classList.remove('hop');
+  void el.offsetWidth;
+  el.classList.add('hop');
+  playTone([620, 820], 0.08);
+  setTimeout(() => el.classList.remove('hop'), 480);
+}
+
 function renderKingdomStage() {
   const card = document.getElementById('heroCard');
   if (!card) return;
@@ -2306,11 +2341,9 @@ function renderKingdomStage() {
   document.querySelectorAll('.mode-pill').forEach(p => {
     p.classList.toggle('active', p.dataset.theme === state.theme);
   });
-  const koInfo = calcSubjLv(state.stats.koSolved || 0);
-  const mathInfo = calcSubjLv(state.stats.mathSolved || 0);
-  const enInfo = calcSubjLv(state.stats.enSolved || 0);
-  const kingLv = Math.min(100, koInfo.lv + mathInfo.lv + enInfo.lv - 2);
-  const tier = kingLv >= 30 ? 4 : (kingLv >= 10 ? 3 : (kingLv >= 3 ? 2 : 1));
+  const total = state.stats.solved || 0;
+  const lvInfo = calcSubjLv(total);
+  const tier = lvInfo.lv >= 30 ? 4 : (lvInfo.lv >= 10 ? 3 : (lvInfo.lv >= 3 ? 2 : 1));
 
   const themes = {
     medieval: { bases: ['⛺','🏯','🏰','👑🏰'], hero: '🛡️🤖⚔️', titles: ['수습 기사','돌성 요새','중세 성주','황금 대왕국'], hello: '대은이 중세 왕국을 세우자!' },
@@ -2321,22 +2354,12 @@ function renderKingdomStage() {
   const cfg = themes[state.theme] || themes.medieval;
   document.getElementById('rpgBaseIcon').textContent = cfg.bases[tier - 1];
   document.getElementById('rpgHeroIcon').textContent = cfg.hero;
-  document.getElementById('rpgCastleLv').textContent = `왕국 Lv.${kingLv} · ${cfg.titles[tier - 1]}`;
+  document.getElementById('rpgCastleLv').textContent = `Lv.${lvInfo.lv} · ${cfg.titles[tier - 1]}`;
   document.getElementById('heroHello').textContent = cfg.hello;
 
-  const hpLbl = document.querySelector('#hpBar')?.closest('.gauge-row')?.querySelector('.gauge-head span:first-child');
-  const mpLbl = document.querySelector('#mpBar')?.closest('.gauge-row')?.querySelector('.gauge-head span:first-child');
-  const expLbl = document.querySelector('#expBar')?.closest('.gauge-row')?.querySelector('.gauge-head span:first-child');
-  if (hpLbl) hpLbl.textContent = `❤️ 한글 Lv.${koInfo.lv}`;
-  if (mpLbl) mpLbl.textContent = `💙 수학 Lv.${mathInfo.lv}`;
-  if (expLbl) expLbl.textContent = `✨ 영어 Lv.${enInfo.lv}`;
-
-  document.getElementById('hpVal').textContent = `${koInfo.cur} / ${koInfo.need}`;
-  document.getElementById('mpVal').textContent = `${mathInfo.cur} / ${mathInfo.need}`;
-  document.getElementById('expVal').textContent = `${enInfo.cur} / ${enInfo.need}`;
-  document.getElementById('hpBar').style.width = `${Math.max(6, Math.round((koInfo.cur / koInfo.need) * 100))}%`;
-  document.getElementById('mpBar').style.width = `${Math.max(6, Math.round((mathInfo.cur / mathInfo.need) * 100))}%`;
-  document.getElementById('expBar').style.width = `${Math.max(6, Math.round((enInfo.cur / enInfo.need) * 100))}%`;
+  document.getElementById('expMainLbl').textContent = `⚡ 대은이 경험치 Lv.${lvInfo.lv}`;
+  document.getElementById('expVal').textContent = `${lvInfo.cur} / ${lvInfo.need}`;
+  document.getElementById('expBar').style.width = `${Math.max(6, Math.round((lvInfo.cur / lvInfo.need) * 100))}%`;
 }
 
 function renderHome() {
@@ -2348,12 +2371,6 @@ function renderHome() {
   document.getElementById('darkToggle').textContent = state.dark ? '☀️' : '🌙';
   document.getElementById('soundToggle').textContent = state.sound ? '🔊' : '🔇';
   document.getElementById('bgmToggle').textContent = (state.bgm && state.sound) ? '🎵' : '🔕';
-  const kToday = state.todayKo + state.todayMath + state.todayEn;
-  const kTotal = state.stats.solved || 0;
-  const kRank = kTotal >= 500 ? '🚀 마스터' : (kTotal >= 200 ? '👑 챔피언' : (kTotal >= 100 ? '🛡️ 기사' : (kTotal >= 30 ? '⚡ 탐험가' : '🌱 새싹')));
-  const elKT = document.getElementById('kidTodayCount'); if (elKT) elKT.textContent = `${kToday}문제`;
-  const elKA = document.getElementById('kidTotalCount'); if (elKA) elKA.textContent = `${kTotal}문제`;
-  const elKR = document.getElementById('kidRank'); if (elKR) elKR.textContent = kRank;
 
   document.querySelectorAll('.stage-btn').forEach(b => {
     b.classList.toggle('active', Number(b.dataset.stage) === state.stage);
@@ -2469,7 +2486,7 @@ document.getElementById('welcomeStartBtn').onclick = () => {
 let quiz = { subj: 'ko', list: [], idx: 0, score: 0, combo: 0, qStart: 0, locked: false, hadWrong: false, typed: '' };
 
 function startQuiz(subj) {
-  quiz = { subj, list: buildQuestions(subj, state.stage), idx: 0, score: 0, combo: 0, qStart: Date.now(), locked: false, hadWrong: false, typed: '' };
+  quiz = { subj, list: buildQuestions(subj, state.stage), idx: 0, score: 0, combo: 0, qStart: Date.now(), startedAt: Date.now(), locked: false, hadWrong: false, typed: '' };
   showView('viewStudy');
   renderQuestion();
 }
@@ -2642,6 +2659,16 @@ function finishQuiz() {
   lsSet('daeeun_stars', state.stars);
 
   const solvedToday = state.todayKo + state.todayMath + state.todayEn;
+  const elapsedSec = Math.max(1, Math.round((Date.now() - (quiz.startedAt || Date.now())) / 1000));
+  state.todaySec = (state.todaySec || 0) + elapsedSec;
+  state.stats.totalSec = (state.stats.totalSec || 0) + elapsedSec;
+  lsSet('daeeun_today_sec', state.todaySec);
+  lsSet('daeeun_stats', state.stats);
+  const nowStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+  const subjKor = quiz.subj === 'ko' ? '한글' : (quiz.subj === 'math' ? '수학' : '영어');
+  state.sessions = [{ time: `${TODAY_KEY.slice(5)} ${nowStr}`, subj: subjKor, stage: state.stage, score: quiz.score, sec: elapsedSec }, ...(state.sessions || [])].slice(0, 15);
+  lsSet('daeeun_sessions', state.sessions);
+
   const roundNum = Math.max(1, Math.round(solvedToday / 10));
   const subjName = quiz.subj === 'ko' ? '한글' : (quiz.subj === 'math' ? '수학' : '영어');
 
@@ -2797,16 +2824,47 @@ document.getElementById('parentBtn').onclick = () => {
 
 function closeParent() { document.getElementById('parentModal').classList.remove('open'); }
 
+function fmtTime(sec) {
+  const s = Math.max(0, Math.round(sec || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m > 0 ? `${m}분 ${r}초` : `${r}초`;
+}
+
 function unlockParent() {
   if (Number(document.getElementById('gateInput').value) !== gateAns) {
     sfxBad(); return;
   }
   document.getElementById('parentGate').style.display = 'none';
   document.getElementById('parentBody').style.display = 'block';
-  document.getElementById('pTotal').textContent = state.stats.solved;
+  document.getElementById('pTodayTime').textContent = fmtTime(state.todaySec || 0);
+  document.getElementById('pTotalTime').textContent = fmtTime(state.stats.totalSec || 0);
+  document.getElementById('pTotal').textContent = state.stats.solved || 0;
   const acc = state.stats.solved ? Math.round((state.stats.correct / state.stats.solved) * 100) : 0;
   document.getElementById('pAcc').textContent = `${acc}%`;
   document.getElementById('pToday').textContent = state.todayKo + state.todayMath + state.todayEn;
+
+  const koLv = calcSubjLv(state.stats.koSolved || 0).lv;
+  const mathLv = calcSubjLv(state.stats.mathSolved || 0).lv;
+  const enLv = calcSubjLv(state.stats.enSolved || 0).lv;
+  document.getElementById('pSubjectDetail').innerHTML = [
+    { icon: '❤️', name: '한글', today: state.todayKo, total: state.stats.koSolved || 0, lv: koLv },
+    { icon: '💙', name: '수학', today: state.todayMath, total: state.stats.mathSolved || 0, lv: mathLv },
+    { icon: '✨', name: '영어', today: state.todayEn, total: state.stats.enSolved || 0, lv: enLv }
+  ].map(x => `<div style="background:#F8FAFC; border:1px solid var(--border); border-radius:12px; padding:8px; text-align:center;">
+    <div style="font-size:12px; font-weight:800;">${x.icon} ${x.name} Lv.${x.lv}</div>
+    <div style="font-size:15px; font-weight:900; color:#1E293B; margin:2px 0;">총 ${x.total}문제</div>
+    <div style="font-size:11px; color:var(--muted);">오늘 ${x.today}문제</div>
+  </div>`).join('');
+
+  const sl = document.getElementById('pSessionLog');
+  sl.innerHTML = (state.sessions && state.sessions.length)
+    ? state.sessions.map(s => `<div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:7px 10px; font-size:12px;">
+        <span><strong>${s.subj} ${s.stage}단계</strong> · ${s.score}/10점</span>
+        <span style="color:var(--muted);">${s.time} · <strong>${fmtTime(s.sec)}</strong></span>
+      </div>`).join('')
+    : '<span style="font-size:13px; color:var(--muted);">아직 완료한 학습 기록이 없어요.</span>';
+
   const ml = document.getElementById('mistakeList');
   ml.innerHTML = state.mistakes.length ? state.mistakes.map(m => `<span class="mistake-chip">${m}</span>`).join('') : '<span style="font-size:13px; color:var(--muted);">아직 틀린 문제가 없어요!</span>';
 }
