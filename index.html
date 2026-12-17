@@ -3535,7 +3535,7 @@ function setMidGrade(g) {
 }
 setTimeout(renderMidParts, 0);
 
-document.querySelectorAll('.stage-btn:not(.mid-btn)').forEach(btn => {
+document.querySelectorAll('.stage-btn:not(.mid-btn):not(.elem-btn)').forEach(btn => {
   btn.onclick = () => {
     state.stage = Number(btn.dataset.stage);
     lsSet('daeeun_stage', state.stage);
