@@ -1234,12 +1234,16 @@
       </div>
       <button class="pill-stat" id="parentBtn" title="부모님 관리자 모드" style="cursor:pointer; background:#F8FAFC; border-color:#CBD5E1; color:#475569; font-size:12px; padding:6px 10px;">🔒 관리자</button>
     </div>
-    <div class="top-actions" style="justify-content:flex-start; flex-wrap:wrap;">
-      <button class="pill-stat" id="userBadgeBtn" onclick="openAuthModal()" style="cursor:pointer; background:#EFF6FF; border-color:#93C5FD; color:#1E40AF;">👤 <span id="curUserLbl">대은이</span> ▾</button>
-      <button class="pill-stat" id="starBtn" onclick="openCouponShop()" title="별 교환권 상점" style="cursor:pointer;">⭐ <span id="starCount">0</span> 🎁</button>
-      <button class="icon-btn" id="bgmToggle" title="배경음악 음량 (0~3단계)" style="width:auto; padding:0 8px; font-size:13px;">🎵1</button>
-      <button class="icon-btn" id="darkToggle" title="눈 편한 다크 모드">🌙</button>
-      <button class="icon-btn" id="soundToggle" title="효과음·목소리 음량 (0~3단계)" style="width:auto; padding:0 8px; font-size:13px;">🔉2</button>
+    <div class="top-actions" style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:6px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button class="pill-stat" id="userBadgeBtn" onclick="openAuthModal()" style="cursor:pointer; background:#EFF6FF; border-color:#93C5FD; color:#1E40AF;">👤 <span id="curUserLbl">대은이</span> ▾</button>
+        <button class="pill-stat" id="starBtn" onclick="openCouponShop()" title="별 교환권 상점" style="cursor:pointer;">⭐ <span id="starCount">0</span> 🎁</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:5px;">
+        <button class="icon-btn" id="bgmToggle" title="배경음악 음량 (0~3단계)" style="width:auto; padding:0 8px; font-size:13px;">🎵1</button>
+        <button class="icon-btn" id="darkToggle" title="눈 편한 다크 모드">🌙</button>
+        <button class="icon-btn" id="soundToggle" title="효과음·목소리 음량 (0~3단계)" style="width:auto; padding:0 8px; font-size:13px;">🔉2</button>
+      </div>
     </div>
   </header>
 
@@ -1267,8 +1271,11 @@
               <div class="gauge-track" style="height:14px;"><div class="gauge-fill exp" id="expBar" style="width:6%"></div></div>
             </div>
           </div>
-          <div style="font-size:11.5px; opacity:0.92; margin-top:9px; font-weight:800;">
-            🔥 연속 학습 <span id="streakNum">1</span>일째 · 오늘 총 <span id="todayTotal">0</span>문제
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:9px; flex-wrap:wrap;">
+            <div style="font-size:11.5px; opacity:0.92; font-weight:800;">
+              🔥 연속 학습 <span id="streakNum">1</span>일째 · 오늘 총 <span id="todayTotal">0</span>문제
+            </div>
+            <button onclick="openEvoModal()" style="background:rgba(255,255,255,0.22); border:1.5px solid rgba(255,255,255,0.45); color:#fff; border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:800; cursor:pointer;">📜 진화 도감</button>
           </div>
         </div>
       </div>
@@ -1495,6 +1502,20 @@
       블록 히어로랑 10문제 깨고 별 모으러 가자!
     </p>
     <button class="welcome-btn" id="welcomeStartBtn">🚀 신나는 학습 시작하기!</button>
+  </div>
+</div>
+
+<!-- EVO ROADMAP MODAL -->
+<div class="modal-backdrop" id="evoModal">
+  <div class="modal-card" style="max-height:84vh; overflow-y:auto;">
+    <div class="modal-head">
+      <div class="section-title">📜 레벨 진화 도감 (Lv.1~100)</div>
+      <button class="icon-btn" onclick="closeEvoModal()">✕</button>
+    </div>
+    <p style="font-size:12.5px; color:var(--muted); margin:0 0 10px; font-weight:700;">
+      문제를 풀고 레벨이 오르면 캐릭터 장비와 성·기지가 실제로 진화해요! (Lv.1~10은 매 레벨마다 변신!)
+    </p>
+    <div id="evoList" style="display:flex; flex-direction:column; gap:8px;"></div>
   </div>
 </div>
 
@@ -2478,6 +2499,59 @@ function hopVillageHero() {
   setTimeout(() => el.classList.remove('hop'), 480);
 }
 
+const EVO_STEPS = [
+  { lv: 1,  name: '견습 출발',     gear: '🤖',         baseIdx: 0, aura: '', desc: '기본 캐릭터와 작은 캠프에서 출발!' },
+  { lv: 2,  name: '수호 방패 장착', gear: '🛡️🤖',       baseIdx: 0, aura: '', desc: '든든한 수호 방패가 손에 생겨요!' },
+  { lv: 3,  name: '번쩍 헬멧 착용', gear: '🪖🤖🛡️',     baseIdx: 0, aura: '', desc: '머리에 멋진 헬멧을 써요!' },
+  { lv: 4,  name: '파워 망치 강화', gear: '🪖🤖🔨',     baseIdx: 0, aura: '', desc: '더 강력한 망치로 업그레이드!' },
+  { lv: 5,  name: '2층 기지 건설',  gear: '🪖🤖⚔️',     baseIdx: 1, aura: '', desc: '배경 성·기지가 2층 요새로 커져요!' },
+  { lv: 6,  name: '영웅 망토 바람', gear: '🦸🤖⚔️',     baseIdx: 1, aura: '', desc: '멋진 영웅 망토가 휘날려요!' },
+  { lv: 7,  name: '꼬마 펫 합류',   gear: '🦸🤖⚔️🐶',   baseIdx: 1, aura: '', desc: '귀여운 펫 친구가 함께 걸어요!' },
+  { lv: 8,  name: '번개 스파크 빛', gear: '🦸🤖⚡🐶',   baseIdx: 1, aura: '0 0 12px rgba(250,204,21,0.9)', desc: '캐릭터 주위에 황금 번개 빛이 나요!' },
+  { lv: 9,  name: '대왕국 성 완공', gear: '🦸🤖⚡🐶',   baseIdx: 2, aura: '0 0 14px rgba(250,204,21,0.95)', desc: '배경이 웅장한 대왕국 성·사령부로 변신!' },
+  { lv: 10, name: '황금 왕관 대관식', gear: '👑🤖⚔️🐶✨', baseIdx: 2, aura: '0 0 18px rgba(251,191,36,1)', desc: '황금 왕관과 반짝이는 별빛 오라 장착!' },
+  { lv: 15, name: '불꽃 수호자',   gear: '👑🤖🔥🐶✨', baseIdx: 2, aura: '0 0 20px rgba(249,115,22,1)', desc: '뜨거운 불꽃 이펙트가 따라다녀요!' },
+  { lv: 20, name: '전설의 수호룡', gear: '👑🤖🔥🐉✨', baseIdx: 3, aura: '0 0 22px rgba(168,85,247,0.95)', desc: '꼬마 펫이 전설의 드래곤으로 진화!' },
+  { lv: 30, name: '다이아 사령관', gear: '💎👑🤖🐉✨', baseIdx: 3, aura: '0 0 24px rgba(56,189,248,1)', desc: '눈부신 다이아몬드 빛 오라!' },
+  { lv: 50, name: '무지개 마스터', gear: '🌈👑🤖🐉✨', baseIdx: 3, aura: '0 0 26px rgba(244,114,182,1)', desc: '영롱한 무지개 빛을 두른 마스터!' },
+  { lv: 75, name: '은하계 영웅',   gear: '🌌👑🤖🐉⚡', baseIdx: 3, aura: '0 0 28px rgba(129,140,248,1)', desc: '우주의 별빛이 함께하는 최강 영웅!' },
+  { lv: 100,name: '전설의 만렙 왕', gear: '🏆👑🤖🐉🌟', baseIdx: 3, aura: '0 0 32px rgba(250,204,21,1)', desc: '100레벨 달성! 최강 황금빛 전설 왕국!' }
+];
+
+function getEvoForLv(lv) {
+  let cur = EVO_STEPS[0];
+  for (const s of EVO_STEPS) {
+    if (lv >= s.lv) cur = s;
+  }
+  return cur;
+}
+
+function openEvoModal() {
+  const total = state.stats.solved || 0;
+  const lvInfo = calcSubjLv(total);
+  const box = document.getElementById('evoList');
+  if (box) {
+    box.innerHTML = EVO_STEPS.map(s => {
+      const unlocked = lvInfo.lv >= s.lv;
+      return `<div style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; border:2px solid ${unlocked ? '#93C5FD' : 'var(--border)'}; background:${unlocked ? '#EFF6FF' : 'var(--card)'}; opacity:${unlocked ? '1' : '0.78'};">
+        <div style="font-size:22px; min-width:74px; text-align:center; background:#fff; border-radius:10px; padding:6px 4px; border:1px solid #E2E8F0;">${s.gear}</div>
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <strong style="font-size:13.5px; color:var(--text);">Lv.${s.lv} · ${s.name}</strong>
+            <span style="font-size:11px; font-weight:800; color:${unlocked ? '#16A34A' : '#64748B'};">${unlocked ? '✅ 달성!' : `🔒 Lv.${s.lv}`}</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-top:2px;">${s.desc}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('evoModal').classList.add('open');
+}
+
+function closeEvoModal() {
+  document.getElementById('evoModal').classList.remove('open');
+}
+
 function renderKingdomStage() {
   const card = document.getElementById('heroCard');
   if (!card) return;
@@ -2487,18 +2561,20 @@ function renderKingdomStage() {
   });
   const total = state.stats.solved || 0;
   const lvInfo = calcSubjLv(total);
-  const tier = lvInfo.lv >= 30 ? 4 : (lvInfo.lv >= 10 ? 3 : (lvInfo.lv >= 3 ? 2 : 1));
+  const evo = getEvoForLv(lvInfo.lv);
 
   const themes = {
-    medieval: { bases: ['⛺','🏯','🏰','👑🏰'], hero: '🛡️🤖⚔️', titles: ['수습 기사','돌성 요새','중세 성주','황금 대왕국'], hello: `${currentUser}의 중세 왕국을 세우자!` },
-    army:     { bases: ['⛺','🚧','🪖🚜','🚁🎖️'], hero: '🪖🤖🎖️', titles: ['훈련병 기지','전술 초소','탱크 사령부','무적 특수부대'], hello: `특수부대 ${currentUser} 출동 준비 완료!` },
-    roblox:   { bases: ['🧱','🏠','🏗️🧱','🏆🧱'], hero: '🧱🤖🔨', titles: ['블록 오두막','레고 타워','블록 시티','전설 블록 월드'], hello: `${currentUser}의 블록을 쌓아 올리자!` },
-    space:    { bases: ['🛰️','🛸','🚀','🌌👑'], hero: '👩‍🚀🤖⚡', titles: ['우주 정거장','달 기지','로켓 사령선','은하계 정복자'], hello: `우주 탐험대 ${currentUser} 발사 준비!` }
+    medieval: { bases: ['⛺','🏯','🏰','👑🏰'], titles: ['수습 기사','돌성 요새','중세 성주','황금 대왕국'], hello: `${currentUser}의 중세 왕국을 세우자!` },
+    army:     { bases: ['⛺','🚧','🪖🚜','🚁🎖️'], titles: ['훈련병 기지','전술 초소','탱크 사령부','무적 특수부대'], hello: `특수부대 ${currentUser} 출동 준비 완료!` },
+    roblox:   { bases: ['🧱','🏠','🏗️🧱','🏆🧱'], titles: ['블록 오두막','레고 타워','블록 시티','전설 블록 월드'], hello: `${currentUser}의 블록을 쌓아 올리자!` },
+    space:    { bases: ['🛰️','🛸','🚀','🌌👑'], titles: ['우주 정거장','달 기지','로켓 사령선','은하계 정복자'], hello: `우주 탐험대 ${currentUser} 발사 준비!` }
   };
   const cfg = themes[state.theme] || themes.medieval;
-  document.getElementById('rpgBaseIcon').textContent = cfg.bases[tier - 1];
-  document.getElementById('rpgHeroIcon').textContent = cfg.hero;
-  document.getElementById('rpgCastleLv').textContent = `Lv.${lvInfo.lv} · ${cfg.titles[tier - 1]}`;
+  const heroEl = document.getElementById('rpgHeroIcon');
+  document.getElementById('rpgBaseIcon').textContent = cfg.bases[evo.baseIdx];
+  heroEl.textContent = evo.gear;
+  heroEl.style.filter = evo.aura ? `drop-shadow(${evo.aura})` : '';
+  document.getElementById('rpgCastleLv').textContent = `Lv.${lvInfo.lv} · ${evo.name}`;
   document.getElementById('heroHello').textContent = cfg.hello;
 
   document.getElementById('expMainLbl').textContent = `⚡ ${currentUser} 경험치 Lv.${lvInfo.lv}`;
