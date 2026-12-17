@@ -1217,27 +1217,29 @@
 <body>
 <div class="app-shell">
   <!-- Top Bar -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5z" fill="#FFFFFF"/>
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19" stroke="#93C5FD" stroke-width="2"/>
-          <path d="M9 8h6M9 12h4" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round"/>
-        </svg>
+  <header class="topbar" style="flex-direction:column; align-items:stretch; gap:8px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5z" fill="#FFFFFF"/>
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19" stroke="#93C5FD" stroke-width="2"/>
+            <path d="M9 8h6M9 12h4" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">대은이네 학습지</div>
+          <div class="brand-sub" id="subHeader">오늘도 차근차근 10문제!</div>
+        </div>
       </div>
-      <div>
-        <div class="brand-title">대은이네 학습지</div>
-        <div class="brand-sub" id="subHeader">오늘도 차근차근 10문제!</div>
-      </div>
+      <button class="pill-stat" id="parentBtn" title="부모님 관리자 모드" style="cursor:pointer; background:#F8FAFC; border-color:#CBD5E1; color:#475569; font-size:12px; padding:6px 10px;">🔒 관리자</button>
     </div>
-    <div class="top-actions">
+    <div class="top-actions" style="justify-content:flex-start; flex-wrap:wrap;">
       <button class="pill-stat" id="userBadgeBtn" onclick="openAuthModal()" style="cursor:pointer; background:#EFF6FF; border-color:#93C5FD; color:#1E40AF;">👤 <span id="curUserLbl">대은이</span> ▾</button>
       <button class="pill-stat" id="starBtn" onclick="openCouponShop()" title="별 교환권 상점" style="cursor:pointer;">⭐ <span id="starCount">0</span> 🎁</button>
       <button class="icon-btn" id="bgmToggle" title="배경음악 음량 (0~3단계)" style="width:auto; padding:0 8px; font-size:13px;">🎵1</button>
       <button class="icon-btn" id="darkToggle" title="눈 편한 다크 모드">🌙</button>
       <button class="icon-btn" id="soundToggle" title="효과음·목소리 음량 (0~3단계)" style="width:auto; padding:0 8px; font-size:13px;">🔉2</button>
-      <button class="icon-btn" id="parentBtn" title="부모님 확인">🔒</button>
     </div>
   </header>
 
@@ -1546,10 +1548,10 @@
       ⭐ 지금 모은 별: <span id="shopStarCount">0</span>개
     </div>
     <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:14px;">
-      <button class="tool-btn" style="padding:12px 8px; text-align:center;" onclick="buyCoupon('🍬 젤리·초콜릿 교환권', 30)">
+      <button class="tool-btn" style="padding:12px 8px; text-align:center;" onclick="buyCoupon('🍬 젤리·초콜릿 교환권', 50)">
         <div style="font-size:26px;">🍬</div>
         <div style="font-weight:800; margin:4px 0;">젤리·초콜릿</div>
-        <div style="color:#D97706; font-weight:900;">⭐ 30개</div>
+        <div style="color:#D97706; font-weight:900;">⭐ 50개</div>
       </button>
       <button class="tool-btn" style="padding:12px 8px; text-align:center;" onclick="buyCoupon('🍦 아이스크림 교환권', 50)">
         <div style="font-size:26px;">🍦</div>
