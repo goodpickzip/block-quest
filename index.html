@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html data-wide lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>블록 퀘스트 학습지</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --card: #1e293b;
+    --card2: #273549;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #06b6d4;
+    --cyan-dark: #0e7490;
+    --lime: #22c55e;
+    --lime-dark: #15803d;
+    --gold: #facc15;
+    --gold-dark: #ca8a04;
+    --coral: #f43f5e;
+    --coral-dark: #be123c;
+    --purple: #a855f7;
+    --purple-dark: #7e22ce;
+    --font-title: 'Jua', 'Pretendard', system-ui, sans-serif;
+    --font-body: 'Pretendard', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body.theme-jungle { --bg: #0b2219; --bg2: #143829; --card: #133124; --card2: #1b4332; --border: #2d6a4f; }
+  body.theme-cyber  { --bg: #120824; --bg2: #221042; --card: #1c0d38; --card2: #2d1657; --border: #581c87; }
+  body.theme-candy  { --bg: #2a1226; --bg2: #421b3b; --card: #381732; --card2: #4f2046; --border: #831843; }
+  body.theme-ocean  { --bg: #082032; --bg2: #103754; --card: #0c2d48; --card2: #144266; --border: #1e6091; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      radial-gradient(rgba(255,255,255,0.045) 20%, transparent 21%),
+      radial-gradient(rgba(0,0,0,0.22) 20%, transparent 21%);
+    background-size: 28px 28px;
+    background-position: 0 0, 1px 2px;
+  }
+
+  .app-wrap {
+    position: relative; z-index: 1;
+    max-width: 960px; margin: 0 auto;
+    padding: 12px 14px calc(86px + env(safe-area-inset-bottom));
+  }
+
+  /* HUD */
+  .hud {
+    background: linear-gradient(135deg, var(--card) 0%, var(--card2) 100%);
+    border: 2px solid var(--border); border-radius: 18px;
+    padding: 12px 14px; box-shadow: 0 6px 0 rgba(0,0,0,0.38);
+    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+  }
+  .avatar-box {
+    width: 62px; height: 62px; flex-shrink: 0;
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    border: 3px solid #7dd3fc; border-radius: 16px;
+    box-shadow: 0 4px 0 #0369a1;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; animation: floatIdle 2.8s ease-in-out infinite;
+  }
+  .avatar-box.jump { animation: heroJump 0.55s ease; }
+  @keyframes floatIdle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes heroJump { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-14px) scale(1.12); } 100% { transform: translateY(0) scale(1); } }
+
+  .hud-info { flex: 1; min-width: 0; }
+  .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .hero-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .hero-name { font-family: var(--font-title); font-size: 18px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lv-badge {
+    background: linear-gradient(180deg, #facc15 0%, #eab308 100%); color: #422006;
+    font-family: var(--font-mono); font-weight: 800; font-size: 12px;
+    padding: 2px 8px; border-radius: 8px; box-shadow: 0 2px 0 #a16207; flex-shrink: 0;
+  }
+  .coin-pill {
+    background: #0f172a; border: 2px solid #eab308; border-radius: 999px; padding: 3px 10px;
+    display: flex; align-items: center; gap: 5px;
+    font-family: var(--font-mono); font-weight: 800; font-size: 13px; color: var(--gold); flex-shrink: 0;
+  }
+  .xp-bar-wrap { height: 12px; background: #0f172a; border-radius: 999px; border: 1.5px solid #334155; overflow: hidden; }
+  .xp-bar-fill { height: 100%; background: linear-gradient(90deg, #06b6d4, #22c55e); border-radius: 999px; transition: width 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+  .xp-meta { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+
+  /* 3D Buttons */
+  .btn-3d {
+    border: none; cursor: pointer; font-family: var(--font-title); border-radius: 14px;
+    padding: 12px 16px; font-size: 16px; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform 0.08s ease, box-shadow 0.08s ease; user-select: none;
+  }
+  .btn-3d:active { transform: translateY(4px); }
+  .btn-lime { background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%); box-shadow: 0 5px 0 var(--lime-dark); color: #052e16; }
+  .btn-lime:active { box-shadow: 0 1px 0 var(--lime-dark); }
+  .btn-cyan { background: linear-gradient(180deg, #22d3ee 0%, #06b6d4 100%); box-shadow: 0 5px 0 var(--cyan-dark); color: #083344; }
+  .btn-cyan:active { box-shadow: 0 1px 0 var(--cyan-dark); }
+  .btn-gold { background: linear-gradient(180deg, #fde047 0%, #eab308 100%); box-shadow: 0 5px 0 var(--gold-dark); color: #422006; }
+  .btn-gold:active { box-shadow: 0 1px 0 var(--gold-dark); }
+  .btn-coral { background: linear-gradient(180deg, #fb7185 0%, #f43f5e 100%); box-shadow: 0 5px 0 var(--coral-dark); }
+  .btn-coral:active { box-shadow: 0 1px 0 var(--coral-dark); }
+  .btn-slate { background: linear-gradient(180deg, #475569 0%, #334155 100%); box-shadow: 0 5px 0 #1e293b; }
+  .btn-slate:active { box-shadow: 0 1px 0 #1e293b; }
+
+  .panel {
+    background: var(--card); border: 2px solid var(--border); border-radius: 20px;
+    padding: 16px; box-shadow: 0 6px 0 rgba(0,0,0,0.32); margin-bottom: 14px;
+  }
+  .panel-title {
+    font-family: var(--font-title); font-size: 18px; margin: 0 0 12px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 720px) { .grid-2 { grid-template-columns: 1.15fr 0.85fr; align-items: start; } }
+
+  .subject-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .subj-card {
+    background: var(--card2); border: 2.5px solid var(--border); border-radius: 16px;
+    padding: 14px 12px; cursor: pointer; text-align: left; color: var(--text);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.3); transition: transform 0.1s, border-color 0.15s;
+  }
+  .subj-card:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.3); }
+  .subj-card.selected {
+    border-color: var(--cyan);
+    background: linear-gradient(180deg, rgba(6,182,212,0.22) 0%, var(--card2) 100%);
+    box-shadow: 0 4px 0 var(--cyan-dark);
+  }
+  .subj-icon { font-size: 26px; display: block; margin-bottom: 6px; }
+  .subj-name { font-family: var(--font-title); font-size: 16px; display: block; }
+  .subj-desc { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+
+  /* Focused 4-Level Age Selector */
+  .grade-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .grade-btn {
+    background: #0f172a; color: var(--muted); border: 2px solid var(--border);
+    border-radius: 13px; padding: 10px 8px; text-align: center; cursor: pointer;
+    font-family: var(--font-title); font-size: 14px;
+  }
+  .grade-btn span { display: block; font-family: var(--font-body); font-size: 11px; margin-top: 2px; opacity: 0.8; }
+  .grade-btn.active {
+    background: linear-gradient(180deg, #a855f7, #9333ea); color: #fff;
+    border-color: #d8b4fe; box-shadow: 0 4px 0 var(--purple-dark);
+  }
+
+  .chip-scroll { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    background: #0f172a; color: var(--muted); border: 2px solid var(--border);
+    border-radius: 11px; padding: 7px 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .chip.active { background: var(--cyan); color: #083344; border-color: #67e8f9; box-shadow: 0 3px 0 var(--cyan-dark); }
+
+  .stamp-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .stamp-cell {
+    background: #0f172a; border: 2px solid var(--border); border-radius: 12px;
+    padding: 8px 4px; text-align: center; font-size: 11px; color: var(--muted);
+  }
+  .stamp-cell.done {
+    background: linear-gradient(180deg, rgba(34,197,94,0.25), rgba(21,128,61,0.35));
+    border-color: var(--lime); color: #fff;
+  }
+  .stamp-emoji { font-size: 18px; display: block; margin-bottom: 2px; }
+
+  /* Arena */
+  .arena-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .progress-pill {
+    font-family: var(--font-mono); font-weight: 800; font-size: 13px;
+    background: #0f172a; border: 2px solid var(--border); padding: 5px 12px; border-radius: 999px;
+  }
+  .combo-pill {
+    font-family: var(--font-title); font-size: 15px;
+    background: linear-gradient(180deg, #fb923c, #ea580c);
+    padding: 5px 12px; border-radius: 999px; color: #fff; box-shadow: 0 3px 0 #9a3412;
+    opacity: 0; transform: scale(0.8); transition: all 0.2s;
+  }
+  .combo-pill.show { opacity: 1; transform: scale(1); }
+
+  .monster-stage {
+    background: radial-gradient(circle at 50% 35%, rgba(56,189,248,0.16), transparent 70%), #0f172a;
+    border: 2px solid var(--border); border-radius: 18px;
+    padding: 16px 14px; text-align: center; margin-bottom: 14px; position: relative;
+  }
+  .monster-stage.boss {
+    background: radial-gradient(circle at 50% 35%, rgba(244,63,94,0.24), transparent 70%), #180b18;
+    border-color: var(--coral);
+  }
+  .monster-hp-wrap {
+    max-width: 240px; margin: 0 auto 10px; height: 10px;
+    background: #1e293b; border-radius: 999px; overflow: hidden; border: 1px solid #334155;
+  }
+  .monster-hp-fill { height: 100%; background: linear-gradient(90deg, #f43f5e, #fb923c); transition: width 0.3s ease; }
+
+  .q-top-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px; }
+  .q-tag {
+    display: inline-block; font-size: 12px; font-weight: 700; color: var(--cyan);
+    background: rgba(6,182,212,0.14); border: 1px solid rgba(6,182,212,0.35);
+    padding: 3px 10px; border-radius: 999px;
+  }
+  .tts-btn {
+    background: #1e293b; border: 1.5px solid var(--cyan); color: #67e8f9;
+    border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .q-text { font-family: var(--font-title); font-size: clamp(24px, 6vw, 34px); line-height: 1.3; margin: 6px 0; word-break: keep-all; }
+  .q-visual { margin: 10px auto 4px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 340px; }
+  .q-hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  .choices-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .choice-btn {
+    background: var(--card2); border: 2.5px solid var(--border); border-radius: 16px;
+    padding: 16px 12px; color: #fff; font-family: var(--font-title); font-size: 22px;
+    cursor: pointer; box-shadow: 0 5px 0 #0f172a; transition: transform 0.08s; word-break: keep-all;
+  }
+  .choice-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #0f172a; }
+  .choice-btn.correct { background: linear-gradient(180deg, #4ade80, #22c55e); border-color: #86efac; color: #052e16; box-shadow: 0 5px 0 var(--lime-dark); }
+  .choice-btn.wrong { background: linear-gradient(180deg, #fb7185, #f43f5e); border-color: #fda4af; color: #fff; box-shadow: 0 5px 0 var(--coral-dark); animation: shake 0.35s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  @keyframes monsterHit {
+    0% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+    25% { transform: scale(1.22) rotate(-12deg); filter: brightness(2) drop-shadow(0 0 12px #facc15); }
+    60% { transform: scale(0.82) rotate(10deg); opacity: 0.7; }
+    100% { transform: scale(1) rotate(0deg); filter: brightness(1); opacity: 1; }
+  }
+  @keyframes floatDmg {
+    0% { transform: translate(-50%, 0) scale(0.7); opacity: 1; }
+    50% { transform: translate(-50%, -28px) scale(1.15); opacity: 1; }
+    100% { transform: translate(-50%, -56px) scale(0.95); opacity: 0; }
+  }
+  .monster-hit { animation: monsterHit 0.55s cubic-bezier(0.34,1.56,0.64,1) !important; }
+  .float-dmg {
+    position: absolute; left: 50%; top: 28px; z-index: 20; pointer-events: none;
+    font-family: var(--font-title); font-size: 22px; color: var(--gold);
+    text-shadow: 0 3px 0 #0f172a, 0 0 10px rgba(250,204,21,0.7);
+    animation: floatDmg 0.85s ease-out forwards;
+  }
+
+  .feedback-banner {
+    margin-top: 12px; padding: 12px 14px; border-radius: 14px; font-weight: 700; font-size: 15px;
+    display: none; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .feedback-banner.ok { display: flex; background: rgba(34,197,94,0.2); border: 2px solid var(--lime); color: #bbf7d0; }
+  .feedback-banner.no { display: flex; background: rgba(244,63,94,0.2); border: 2px solid var(--coral); color: #fecdd3; }
+
+  /* Shop */
+  .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 600px) { .shop-grid { grid-template-columns: repeat(3, 1fr); } }
+  .shop-item {
+    background: var(--card2); border: 2px solid var(--border); border-radius: 16px;
+    padding: 12px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .shop-item.equipped { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(250,204,21,0.25); }
+  .shop-emoji { font-size: 32px; }
+  .shop-name { font-family: var(--font-title); font-size: 15px; }
+
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(10px);
+    border-top: 2px solid var(--border);
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    display: flex; justify-content: center; gap: 8px;
+  }
+  .nav-btn {
+    flex: 1; max-width: 140px; background: transparent; border: none; color: var(--muted);
+    font-family: var(--font-title); font-size: 12px; padding: 6px 4px; border-radius: 12px;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .nav-btn .ico { font-size: 20px; }
+  .nav-btn.active { background: var(--card2); color: var(--cyan); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 90; background: rgba(2, 6, 23, 0.78);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--card); border: 3px solid var(--gold); border-radius: 24px;
+    padding: 22px 18px; max-width: 380px; width: 100%; text-align: center;
+    box-shadow: 0 10px 0 rgba(0,0,0,0.45); animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn { from { transform: scale(0.75); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
+  .confetti-piece { position: absolute; width: 10px; height: 10px; border-radius: 2px; animation: fall 1.4s linear forwards; }
+  @keyframes fall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(540deg); opacity: 0; } }
+
+  .hidden { display: none !important; }
+  input.name-input {
+    width: 100%; background: #0f172a; border: 2px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; color: #fff; font-family: var(--font-title); font-size: 16px; outline: none;
+  }
+  input.name-input:focus { border-color: var(--cyan); }
+</style>
+</head>
+<body>
+<div class="confetti-layer" id="confettiLayer"></div>
+
+<div class="app-wrap">
+  <!-- TOP HUD -->
+  <div class="hud">
+    <div class="avatar-box" id="hudAvatar" onclick="switchTab('shop')" title="아바타 꾸미기">
+      <svg id="heroSvg" width="48" height="48" viewBox="0 0 64 64"></svg>
+    </div>
+    <div class="hud-info">
+      <div class="hud-top">
+        <div class="hero-name-row">
+          <span class="hero-name" id="hudName">블록 히어로</span>
+          <span class="lv-badge" id="hudLv">LV.1</span>
+        </div>
+        <div class="coin-pill"><span>🪙</span><span id="hudCoins">0</span></div>
+      </div>
+      <div class="xp-bar-wrap"><div class="xp-bar-fill" id="hudXpBar" style="width:0%"></div></div>
+      <div class="xp-meta">
+        <span id="hudTitle">새싹 탐험가</span>
+        <span id="hudXpText">0 / 100 XP</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1: HOME -->
+  <div id="tab-home">
+    <div class="grid-2">
+      <div>
+        <div class="panel">
+          <div class="panel-title">
+            <span>🎮 오늘의 퀘스트</span>
+            <span style="font-size:12px; color:var(--cyan);" id="todaySetBadge">오늘 0세트 완료</span>
+          </div>
+
+          <div class="subject-grid">
+            <button class="subj-card selected" data-subj="mix" onclick="selectSubject('mix')">
+              <span class="subj-icon">⚡</span>
+              <span class="subj-name">종합 퀘스트</span>
+              <span class="subj-desc">연산·한글·영어·시계 골고루!</span>
+            </button>
+            <button class="subj-card" data-subj="math" onclick="selectSubject('math')">
+              <span class="subj-icon">🔢</span>
+              <span class="subj-name">연산·시계 배틀</span>
+              <span class="subj-desc">수 세기·덧셈뺄셈·시계·구구단</span>
+            </button>
+            <button class="subj-card" data-subj="korean" onclick="selectSubject('korean')">
+              <span class="subj-icon">📖</span>
+              <span class="subj-name">한글·낱말 탐험</span>
+              <span class="subj-desc">그림 낱말·반대말·의성어·속담</span>
+            </button>
+            <button class="subj-card" data-subj="english" onclick="selectSubject('english')">
+              <span class="subj-icon">🔤</span>
+              <span class="subj-name">영어 어드벤처</span>
+              <span class="subj-desc">알파벳·단어·기초 회화</span>
+            </button>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div style="font-size:13px; color:var(--muted); margin-bottom:6px; font-weight:700;">하루 도전 세트 (보스전 포함 · 1세트=10문제)</div>
+            <div class="chip-scroll" id="setChips">
+              <button class="chip active" onclick="selectSets(1)">1세트 (10문제)</button>
+              <button class="chip" onclick="selectSets(2)">2세트 (20문제)</button>
+              <button class="chip" onclick="selectSets(3)">3세트 (30문제)</button>
+              <button class="chip" onclick="selectSets(5)">5세트 (50문제)</button>
+            </div>
+          </div>
+
+          <button class="btn-3d btn-lime" style="width:100%; margin-top:16px; font-size:19px; padding:15px;" onclick="startQuest(false)">
+            🚀 퀘스트 출발하기!
+          </button>
+
+          <button class="btn-3d btn-cyan" style="width:100%; margin-top:10px; font-size:16px;" onclick="startTracing()">
+            ✍️ 한글 따라쓰기 연습장 (ㄱㄴㄷ · 낱말)
+          </button>
+
+          <button id="wrongBattleBtn" class="btn-3d btn-coral hidden" style="width:100%; margin-top:10px; font-size:15px;" onclick="startQuest(true)">
+            👾 오답 몬스터 복습전 (<span id="wrongCountBadge">0</span>문제)
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <div class="panel-title">
+            <span>📅 7일 출석 도장</span>
+            <span style="font-size:12px; color:var(--gold);" id="streakText">연속 0일째</span>
+          </div>
+          <div class="stamp-row" id="stampRow"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>🎯 우리 아이 맞춤 단계</span></div>
+          <div style="margin-bottom:12px;">
+            <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">히어로 이름</div>
+            <input type="text" class="name-input" id="nameInput" maxlength="10" placeholder="아이 이름 입력" onchange="saveName(this.value)">
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">학습 단계 선택 (예비초등~초2 집중!)</div>
+          <div class="grade-grid" id="gradeGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ARENA -->
+  <div id="tab-arena" class="hidden">
+    <div class="panel">
+      <div class="arena-header">
+        <div class="progress-pill" id="arenaProgress">1 / 10</div>
+        <div class="combo-pill" id="comboPill">🔥 2 COMBO!</div>
+        <button class="btn-3d btn-slate" style="padding:6px 12px; font-size:13px;" onclick="exitArena()">나가기</button>
+      </div>
+
+      <div class="monster-stage" id="monsterStage">
+        <div class="monster-hp-wrap"><div class="monster-hp-fill" id="monsterHpBar" style="width:100%"></div></div>
+        <div id="monsterArt" style="margin-bottom:6px;"></div>
+        <div class="q-top-row">
+          <span class="q-tag" id="qTag">7세 예비초등 · 연산</span>
+          <button class="tts-btn" onclick="speakQuestion()">🔊 듣기</button>
+        </div>
+        <div class="q-text" id="qText">3 + 2 = ?</div>
+        <div class="q-visual" id="qVisual"></div>
+        <div class="q-hint" id="qHint"></div>
+      </div>
+
+      <div class="choices-grid" id="choicesGrid"></div>
+
+      <div class="feedback-banner" id="feedbackBanner">
+        <span id="feedbackText">정답!</span>
+        <button class="btn-3d btn-gold" style="padding:7px 14px; font-size:14px;" onclick="nextQuestion()">다음 ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2-B: TRACING ARENA -->
+  <div id="tab-trace" class="hidden">
+    <div class="panel">
+      <div class="arena-header">
+        <div class="progress-pill" id="traceProgress">1 / 10</div>
+        <button class="tts-btn" onclick="speakTrace()">🔊 글자 듣기</button>
+        <button class="btn-3d btn-slate" style="padding:6px 12px; font-size:13px;" onclick="switchTab('home')">나가기</button>
+      </div>
+
+      <div style="text-align:center; margin-bottom:10px;">
+        <div style="font-family:var(--font-title); font-size:19px; color:var(--gold);" id="tracePrompt">손가락으로 ‘ㄱ’을 따라 써 보세요!</div>
+      </div>
+
+      <div style="position:relative; width:100%; max-width:340px; margin:0 auto; aspect-ratio:1/1; background:#0f172a; border:3px solid var(--cyan); border-radius:20px; overflow:hidden; touch-action:none;">
+        <canvas id="traceCanvas" style="width:100%; height:100%; display:block; cursor:crosshair;"></canvas>
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:8px; margin:12px 0;">
+        <button class="chip active" style="background:#22d3ee; color:#083344; border-color:#fff;" onclick="setPenColor('#22d3ee', this)">시안</button>
+        <button class="chip" style="background:#facc15; color:#422006;" onclick="setPenColor('#facc15', this)">골드</button>
+        <button class="chip" style="background:#f472b6; color:#500724;" onclick="setPenColor('#f472b6', this)">핑크</button>
+        <button class="chip" style="background:#4ade80; color:#052e16;" onclick="setPenColor('#4ade80', this)">라임</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 2fr; gap:10px;">
+        <button class="btn-3d btn-slate" onclick="clearTraceCanvas()">🧽 지우기</button>
+        <button class="btn-3d btn-lime" onclick="completeTraceChar()">✨ 다 썼어요! (+15 XP)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SHOP -->
+  <div id="tab-shop" class="hidden">
+    <div class="panel">
+      <div class="panel-title">
+        <span>🛒 블록 상점 & 아바타 꾸미기</span>
+        <span style="font-size:13px; color:var(--gold);">보유: 🪙 <span id="shopCoins">0</span></span>
+      </div>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+        문제를 풀고 모은 코인으로 스킨·모자·펫·월드를 열어 보세요!
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: REPORT -->
+  <div id="tab-report" class="hidden">
+    <div class="panel">
+      <div class="panel-title"><span>📊 부모님 학습 리포트</span></div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px;">
+        <div style="background:#0f172a; padding:12px; border-radius:14px; text-align:center; border:1.5px solid var(--border);">
+          <div style="font-size:11px; color:var(--muted);">총 푼 문제</div>
+          <div style="font-family:var(--font-mono); font-size:20px; font-weight:800; color:var(--cyan);" id="repTotal">0</div>
+        </div>
+        <div style="background:#0f172a; padding:12px; border-radius:14px; text-align:center; border:1.5px solid var(--border);">
+          <div style="font-size:11px; color:var(--muted);">전체 정답률</div>
+          <div style="font-family:var(--font-mono); font-size:20px; font-weight:800; color:var(--lime);" id="repAcc">0%</div>
+        </div>
+        <div style="background:#0f172a; padding:12px; border-radius:14px; text-align:center; border:1.5px solid var(--border);">
+          <div style="font-size:11px; color:var(--muted);">최고 콤보</div>
+          <div style="font-family:var(--font-mono); font-size:20px; font-weight:800; color:var(--gold);" id="repMaxCombo">0</div>
+        </div>
+      </div>
+
+      <div style="font-size:14px; font-weight:700; margin-bottom:8px;">과목별 누적 현황</div>
+      <div id="repSubjects" style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:13px; color:var(--muted);">효과음 사운드</span>
+        <button class="btn-3d btn-cyan" id="soundToggleBtn" style="padding:7px 14px; font-size:13px;" onclick="toggleSound()">🔊 켜짐</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottomNav">
+  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span><span>로비</span></button>
+  <button class="nav-btn" data-tab="shop" onclick="switchTab('shop')"><span class="ico">🛒</span><span>상점</span></button>
+  <button class="nav-btn" data-tab="report" onclick="switchTab('report')"><span class="ico">📊</span><span>리포트</span></button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="rewardModal">
+  <div class="modal-card">
+    <div id="modalEmoji" style="font-size:56px; margin-bottom:6px;">🎁</div>
+    <h2 id="modalTitle" style="font-family:var(--font-title); margin:0 0 8px; color:var(--gold); font-size:26px;">퀘스트 클리어!</h2>
+    <p id="modalDesc" style="margin:0 0 16px; color:#e2e8f0; line-height:1.5; font-size:15px;"></p>
+    <button class="btn-3d btn-lime" style="width:100%;" onclick="closeModal()">확인!</button>
+  </div>
+</div>
+
+<script>
+const K = {
+  NAME: 'bq_name',
+  GRADE: 'bq_grade',
+  XP: 'bq_xp',
+  COINS: 'bq_coins',
+  STREAK: 'bq_streak',
+  LAST_DAY: 'bq_last_day',
+  TODAY_DAY: 'bq_today_day',
+  TODAY_SETS: 'bq_today_sets',
+  TOTAL_SOLVED: 'bq_total_solved',
+  TOTAL_CORRECT: 'bq_total_correct',
+  MAX_COMBO: 'bq_max_combo',
+  SUBJ_STATS: 'bq_subj_stats',
+  UNLOCKED: 'bq_unlocked',
+  EQUIP_HAT: 'bq_equip_hat',
+  EQUIP_PET: 'bq_equip_pet',
+  EQUIP_SKIN: 'bq_equip_skin',
+  EQUIP_THEME: 'bq_equip_theme',
+  WRONG_POOL: 'bq_wrong_pool',
+  SOUND: 'bq_sound'
+};
+
+function getInt(key, def=0) { const v = localStorage.getItem(key); return v === null ? def : parseInt(v, 10) || 0; }
+function getJson(key, def) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch { return def; } }
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function playTone(type) {
+  if (localStorage.getItem(K.SOUND) === 'off') return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    const ctx = new AC();
+    const now = ctx.currentTime;
+    const playNote = (freq, start, dur, oscType='triangle', vol=0.14) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = oscType; o.frequency.setValueAtTime(freq, now + start);
+      g.gain.setValueAtTime(vol, now + start);
+      g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now + start); o.stop(now + start + dur);
+    };
+    if (type === 'ok') { playNote(523.25, 0, 0.1); playNote(659.25, 0.08, 0.14); playNote(783.99, 0.16, 0.2); }
+    else if (type === 'no') { playNote(240, 0, 0.12, 'sawtooth', 0.1); playNote(180, 0.1, 0.18, 'sawtooth', 0.1); }
+    else if (type === 'lv') { [523,659,784,1046].forEach((f,i)=>playNote(f, i*0.09, 0.22, 'square', 0.1)); }
+    else if (type === 'coin') { playNote(987.77, 0, 0.08); playNote(1318.51, 0.07, 0.18); }
+  } catch {}
+}
+
+function speakQuestion() {
+  if (!('speechSynthesis' in window) || !quizQueue[qIdx]) return;
+  try {
+    window.speechSynthesis.cancel();
+    const q = quizQueue[qIdx];
+    const u = new SpeechSynthesisUtterance(q.q.replace(/\n/g, ' ').replace(/□/g, '네모').replace(/_/g, '빈칸'));
+    u.lang = 'ko-KR';
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+
+// Focused 4 Levels: 5세 ㄱㄴㄷ ~ 초1
+const GRADES = [
+  { id: 1, name: '🐥 5세 시작', sub: 'ㄱㄴㄷㄹ · 숫자 1~10 · ABC' },
+  { id: 2, name: '🌱 6세 새싹', sub: '그림 낱말 · 5이하 · 영단어' },
+  { id: 3, name: '🚀 7세 예비초등', sub: '10만들기 · 시계 · 받침 낱말' },
+  { id: 4, name: '⚡ 초등 1학년', sub: '두자리 연산 · 맞춤법 · 문장' }
+];
+
+const TITLES = ['새싹 탐험가','블록 루키','숫자 헌터','한글 마법사','영어 닌자','콤보 대장','전설의 챔피언','블록 마스터'];
+
+const SHOP_ITEMS = [
+  { id: 'skin_cyan', type: 'skin', name: '시안 블록 스킨', emoji: '🟦', price: 40, color: '#22d3ee', stroke: '#0891b2' },
+  { id: 'skin_pink', type: 'skin', name: '핑크 블록 스킨', emoji: '🩷', price: 40, color: '#f472b6', stroke: '#be185d' },
+  { id: 'skin_mint', type: 'skin', name: '민트 블록 스킨', emoji: '🟩', price: 50, color: '#4ade80', stroke: '#15803d' },
+  { id: 'hat_crown', type: 'hat', name: '황금 왕관', emoji: '👑', price: 60 },
+  { id: 'hat_dino', type: 'hat', name: '공룡 후드', emoji: '🦖', price: 80 },
+  { id: 'hat_space', type: 'hat', name: '우주 헬멧', emoji: '👩‍🚀', price: 100 },
+  { id: 'pet_dragon', type: 'pet', name: '아기 드래곤', emoji: '🐉', price: 90 },
+  { id: 'pet_unicorn', type: 'pet', name: '유니콘 친구', emoji: '🦄', price: 110 },
+  { id: 'pet_robot', type: 'pet', name: '로봇 강아지', emoji: '🤖', price: 70 },
+  { id: 'theme_jungle', type: 'theme', name: '정글 월드', emoji: '🌴', price: 50, cls: 'theme-jungle' },
+  { id: 'theme_cyber', type: 'theme', name: '사이버 시티', emoji: '🌆', price: 80, cls: 'theme-cyber' },
+  { id: 'theme_candy', type: 'theme', name: '캔디 랜드', emoji: '🍭', price: 80, cls: 'theme-candy' },
+  { id: 'theme_ocean', type: 'theme', name: '바다 왕국', emoji: '🐳', price: 70, cls: 'theme-ocean' }
+];
+
+// Rich 5세 ㄱㄴㄷㄹ ~ 초1 Question Banks
+const KOREAN_BANK = {
+  1: [
+    { q: '‘기역’은 어떤 글자일까요?', visual: '🔤 ㄱ ㄴ ㄷ', ans: 'ㄱ', opts: ['ㄱ','ㄴ','ㄷ','ㄹ'], hint: '기러기 할 때 첫 소리!' },
+    { q: '‘니은’은 어떤 글자일까요?', visual: '🔤 ㄱ ㄴ ㄷ', ans: 'ㄴ', opts: ['ㄴ','ㄱ','ㅁ','ㅅ'], hint: '나비 할 때 첫 소리!' },
+    { q: '‘디귿’은 어떤 글자일까요?', visual: '🔤 ㄷ ㄹ ㅁ', ans: 'ㄷ', opts: ['ㄷ','ㄹ','ㅂ','ㅈ'], hint: '다리미 할 때 첫 소리!' },
+    { q: '‘리을’은 어떤 글자일까요?', visual: '🔤 ㄷ ㄹ ㅁ', ans: 'ㄹ', opts: ['ㄹ','ㅁ','ㅂ','ㅎ'], hint: '라디오 할 때 첫 소리!' },
+    { q: '‘미음’은 어떤 글자일까요?', visual: '🔤 ㅁ ㅂ ㅅ', ans: 'ㅁ', opts: ['ㅁ','ㅂ','ㅇ','ㅈ'], hint: '네모 모양을 닮았어요!' },
+    { q: '‘시옷’은 어떤 글자일까요?', visual: '🔤 ㅅ ㅇ ㅈ', ans: 'ㅅ', opts: ['ㅅ','ㅈ','ㅊ','ㅇ'], hint: '산 모양을 닮았어요!' },
+    { q: '‘이응’은 어떤 글자일까요?', visual: '⭕', ans: 'ㅇ', opts: ['ㅇ','ㅁ','ㅂ','ㅎ'], hint: '동그라미 모양이에요!' },
+    { q: '글자를 합쳐 보세요!\nㄱ + ㅏ = ?', visual: '🧩', ans: '가', opts: ['가','나','다','라'], hint: '가방 할 때 ‘가’!' },
+    { q: '글자를 합쳐 보세요!\nㄴ + ㅏ = ?', visual: '🦋', ans: '나', opts: ['나','가','마','바'], hint: '나비 할 때 ‘나’!' },
+    { q: '글자를 합쳐 보세요!\nㄷ + ㅏ = ?', visual: '🌉', ans: '다', opts: ['다','라','사','아'], hint: '다람쥐 할 때 ‘다’!' },
+    { q: '글자를 합쳐 보세요!\nㅂ + ㅏ = ?', visual: '🍌', ans: '바', opts: ['바','마','사','자'], hint: '바나나 할 때 ‘바’!' },
+    { q: '글자를 합쳐 보세요!\nㅅ + ㅏ = ?', visual: '🍎', ans: '사', opts: ['사','아','자','카'], hint: '사과 할 때 ‘사’!' }
+  ],
+  2: [
+    { q: '그림에 맞는 낱말은?', visual: '🍎', ans: '사과', opts: ['사과','바나나','포도','수박'], hint: '빨갛고 아삭한 과일!' },
+    { q: '그림에 맞는 낱말은?', visual: '🐶', ans: '강아지', opts: ['강아지','고양이','토끼','호랑이'], hint: '멍멍 짖는 귀여운 친구!' },
+    { q: '그림에 맞는 낱말은?', visual: '🐰', ans: '토끼', opts: ['토끼','사자','코끼리','원숭이'], hint: '귀가 길고 깡총깡총!' },
+    { q: '그림에 맞는 낱말은?', visual: '🍓', ans: '딸기', opts: ['딸기','체리','오렌지','참외'], hint: '새콤달콤 빨간 열매!' },
+    { q: '그림에 맞는 낱말은?', visual: '🚌', ans: '버스', opts: ['버스','기차','비행기','자전거'], hint: '도로를 달리는 큰 차!' },
+    { q: '그림에 맞는 낱말은?', visual: '🦁', ans: '사자', opts: ['사자','기린','하마','펭귄'], hint: '어흥! 동물의 왕!' },
+    { q: '그림에 맞는 낱말은?', visual: '🍌', ans: '바나나', opts: ['바나나','사과','복숭아','키위'], hint: '길쭉하고 노란 과일!' },
+    { q: '‘크다’의 반대말은?', visual: '🐘 ↔️ 🐭', ans: '작다', opts: ['작다','높다','길다','많다'], hint: '코끼리 반대 생쥐!' },
+    { q: '비 오는 날 쓰는 것은?', visual: '☔', ans: '우산', opts: ['우산','모자','장갑','안경'], hint: '비가 오면 펴서 써요!' }
+  ],
+  3: [
+    { q: '‘뜨겁다’의 반대말은?', visual: '🔥 ↔️ 🧊', ans: '차갑다', opts: ['차갑다','따뜻하다','무겁다','밝다'], hint: '얼음처럼 시원해요!' },
+    { q: '빈칸에 들어갈 글자는?\n나 _', visual: '🦋', ans: '비', opts: ['비','무','리','소'], hint: '팔랑팔랑 날아다니는 곤충!' },
+    { q: '개구리가 우는 소리는?', visual: '🐸', ans: '개굴개굴', opts: ['개굴개굴','야옹야옹','짹짹','음메'], hint: '연못에서 나는 소리!' },
+    { q: '병아리가 우는 소리는?', visual: '🐥', ans: '삐약삐약', opts: ['삐약삐약','멍멍','어흥','꼬끼오'], hint: '노란 아기 새의 울음소리!' },
+    { q: '‘무겁다’의 반대말은?', visual: '🪨 ↔️ 🪶', ans: '가볍다', opts: ['가볍다','작다','짧다','느리다'], hint: '깃털처럼 가뿐해요!' },
+    { q: '빈칸에 알맞은 말은?\n코끼리 _가 길어요.', visual: '🐘', ans: '코', opts: ['코','귀','꼬리','다리'], hint: '물을 뿜는 길쭉한 부분!' },
+    { q: '‘빠르다’의 반대말은?', visual: '🐆 ↔️ 🐢', ans: '느리다', opts: ['느리다','크다','멀다','높다'], hint: '거북이처럼 천천히!' }
+  ],
+  4: [
+    { q: '올바른 맞춤법은?', visual: '✍️', ans: '어떡해', opts: ['어떡해','어떻해','어떻게 해','어떡게'], hint: '‘어떻게 해’의 줄임말이에요.' },
+    { q: '올바른 표현은?', visual: '🤒', ans: '감기가 나았다', opts: ['감기가 나았다','감기가 낳았다','감기가 낮았다','감기가 낫았다'], hint: '병이 좋아질 때는 ‘낫다→나았다’!' },
+    { q: '올바른 띄어쓰기는?', visual: '📘', ans: '할 수 있다', opts: ['할 수 있다','할수있다','할수 있다','할 수있다'], hint: '‘수’는 앞말과 띄어 써요.' },
+    { q: '‘가는 날이 장날’의 뜻은?', visual: '🗓️', ans: '우연히 딱 마주침', opts: ['우연히 딱 마주침','열심히 공부함','혼자 해결함','시간이 빠름'], hint: '예상 못 했는데 일이 딱 맞았을 때!' },
+    { q: '‘백지장도 맞들면 낫다’의 뜻은?', visual: '🤝', ans: '함께 힘을 합치면 더 낫다', opts: ['함께 힘을 합치면 더 낫다','종이가 가볍다','혼자 하는 게 빠르다','글씨를 예쁘게 쓰자'], hint: '협동의 중요성을 말하는 속담!' }
+  ]
+};
+
+const ENGLISH_BANK = {
+  1: [
+    { q: '소문자 ‘a’의 대문자는?', visual: '🔤', ans: 'A', opts: ['A','B','C','D'], hint: '알파벳 첫 번째 글자!' },
+    { q: '소문자 ‘b’의 대문자는?', visual: '🔤', ans: 'B', opts: ['B','D','P','Q'], hint: 'A 다음 글자!' },
+    { q: '소문자 ‘c’의 대문자는?', visual: '🔤', ans: 'C', opts: ['C','G','O','S'], hint: 'Cat 할 때 첫 글자!' },
+    { q: '대문자 ‘D’의 소문자는?', visual: '🔤', ans: 'd', opts: ['d','b','p','q'], hint: 'Dog 할 때 첫 글자!' },
+    { q: '대문자 ‘M’의 소문자는?', visual: '🔤', ans: 'm', opts: ['m','n','w','u'], hint: 'Mom 할 때 첫 글자!' },
+    { q: '그림에 맞는 영어 단어는?', visual: '🍎', ans: 'Apple', opts: ['Apple','Banana','Grape','Melon'], hint: 'A로 시작하는 빨간 과일!' },
+    { q: '그림에 맞는 영어 단어는?', visual: '🐱', ans: 'Cat', opts: ['Cat','Dog','Bird','Fish'], hint: '야옹! C로 시작해요.' },
+    { q: '그림에 맞는 영어 단어는?', visual: '🐶', ans: 'Dog', opts: ['Dog','Cat','Pig','Cow'], hint: '멍멍! D로 시작해요.' }
+  ],
+  2: [
+    { q: '빨간색을 영어로 하면?', visual: '🔴', ans: 'Red', opts: ['Red','Blue','Yellow','Green'], hint: '사과 색깔!' },
+    { q: '파란색을 영어로 하면?', visual: '🔵', ans: 'Blue', opts: ['Blue','Red','Yellow','Pink'], hint: '하늘과 바다 색깔!' },
+    { q: '노란색을 영어로 하면?', visual: '🟡', ans: 'Yellow', opts: ['Yellow','Blue','Green','Black'], hint: '바나나와 병아리 색!' },
+    { q: '초록색을 영어로 하면?', visual: '🟢', ans: 'Green', opts: ['Green','Red','Orange','Purple'], hint: '나뭇잎 색깔!' },
+    { q: '‘바나나’를 영어로 하면?', visual: '🍌', ans: 'Banana', opts: ['Banana','Apple','Orange','Peach'], hint: 'B로 시작해요!' },
+    { q: '‘토끼’를 영어로 하면?', visual: '🐰', ans: 'Rabbit', opts: ['Rabbit','Lion','Bear','Tiger'], hint: 'R로 시작해요!' }
+  ],
+  3: [
+    { q: '숫자 3을 영어로 하면?', visual: '3️⃣', ans: 'Three', opts: ['Three','One','Two','Five'], hint: 'One, Two, ___!' },
+    { q: '숫자 5를 영어로 하면?', visual: '5️⃣', ans: 'Five', opts: ['Five','Four','Six','Ten'], hint: '손가락 다섯 개!' },
+    { q: '‘엄마’를 영어로 하면?', visual: '👩', ans: 'Mom', opts: ['Mom','Dad','Sister','Brother'], hint: 'M으로 시작해요.' },
+    { q: '‘아빠’를 영어로 하면?', visual: '👨', ans: 'Dad', opts: ['Dad','Mom','Baby','Friend'], hint: 'D로 시작해요.' },
+    { q: '‘별’을 영어로 하면?', visual: '⭐', ans: 'Star', opts: ['Star','Sun','Moon','Cloud'], hint: '반짝반짝 작은 별!' },
+    { q: '‘자동차’를 영어로 하면?', visual: '🚗', ans: 'Car', opts: ['Car','Bus','Train','Bike'], hint: 'C로 시작하는 3글자!' }
+  ],
+  4: [
+    { q: '빈칸에 알맞은 말은?\nI ___ happy.', visual: '😄', ans: 'am', opts: ['am','is','are','do'], hint: 'I 뒤에는 항상?' },
+    { q: '‘고마워요’를 영어로 하면?', visual: '🙏', ans: 'Thank you', opts: ['Thank you','Sorry','Hello','Goodbye'], hint: '감사를 전할 때!' },
+    { q: '‘사과 2개’를 영어로 하면?', visual: '🍎🍎', ans: 'Two apples', opts: ['Two apples','One apple','Two apple','Three apples'], hint: '2개니까 뒤에 s!' },
+    { q: '‘나는 학교에 가요’는?', visual: '🏫', ans: 'I go to school.', opts: ['I go to school.','I go to park.','I like milk.','I am a boy.'], hint: 'school이 학교예요!' }
+  ]
+};
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function makeClockSvg(hour, half) {
+  const minAngle = half ? 180 : 0;
+  const hourAngle = ((hour % 12) * 30) + (half ? 15 : 0);
+  return `
+  <svg width="110" height="110" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="45" fill="#fff" stroke="#38bdf8" stroke-width="5"/>
+    <text x="50" y="18" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">12</text>
+    <text x="84" y="54" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">3</text>
+    <text x="50" y="89" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">6</text>
+    <text x="16" y="54" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">9</text>
+    <line x1="50" y1="50" x2="50" y2="26" stroke="#0f172a" stroke-width="4" stroke-linecap="round" transform="rotate(${hourAngle} 50 50)"/>
+    <line x1="50" y1="50" x2="50" y2="18" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" transform="rotate(${minAngle} 50 50)"/>
+    <circle cx="50" cy="50" r="3.5" fill="#0f172a"/>
+  </svg>`;
+}
+
+function makeMathQuestion(grade) {
+  const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  let q = '', ans = '', visual = '', hint = '', opts = [];
+
+  if (grade === 1) {
+    // 5세 시작: 수 세기(1~10) / 더 큰 수 비교 / 동그라미·세모·네모
+    const kind = Math.random();
+    if (kind < 0.5) {
+      const cnt = r(1, 10);
+      const emojis = ['🍎','⭐','🧸','🍓','⚽','🚗'];
+      const em = emojis[r(0, emojis.length-1)];
+      q = '모두 몇 개일까요?';
+      visual = `<span style="font-size:28px; letter-spacing:4px;">${em.repeat(cnt)}</span>`;
+      ans = String(cnt);
+      hint = '손가락으로 하나씩 짚으며 세어 봐요!';
+      const s = new Set([cnt]);
+      while (s.size < 4) { const c = cnt + r(-3, 3); if (c > 0 && c <= 10) s.add(c); }
+      opts = shuffle([...s].map(String));
+    } else if (kind < 0.78) {
+      const a = r(1, 9);
+      let b = r(1, 9); while (b === a) b = r(1, 9);
+      q = '어느 숫자가 더 클까요?';
+      visual = `<span style="font-size:36px; font-weight:800; color:#facc15;">${a}  vs  ${b}</span>`;
+      ans = String(Math.max(a, b));
+      hint = '더 많은 숫자를 골라 보세요!';
+      const s = new Set([a, b]);
+      while (s.size < 4) s.add(r(1, 10));
+      opts = shuffle([...s].map(String));
+    } else {
+      const shapes = [
+        { name:'동그라미', svg:'<circle cx="40" cy="40" r="30" fill="#38bdf8"/>' },
+        { name:'세모', svg:'<polygon points="40,10 70,70 10,70" fill="#facc15"/>' },
+        { name:'네모', svg:'<rect x="12" y="12" width="56" height="56" rx="4" fill="#4ade80"/>' }
+      ];
+      const pick = shapes[r(0, 2)];
+      q = '이 도형의 이름은 무엇일까요?';
+      visual = `<svg width="80" height="80" viewBox="0 0 80 80">${pick.svg}</svg>`;
+      ans = pick.name;
+      hint = '모양을 잘 살펴보세요!';
+      opts = shuffle(['동그라미','세모','네모','별']);
+    }
+  } else if (grade === 2) {
+    // 6세 새싹: 5이하 덧셈/뺄셈 / 수 세기
+    const a = r(1, 5), b = r(1, 4);
+    if (Math.random() < 0.65) {
+      ans = String(a + b);
+      q = `${a} + ${b} = ?`;
+      visual = `<span style="font-size:24px; letter-spacing:3px;">${'🍎'.repeat(a)}  +  ${'🍏'.repeat(b)}</span>`;
+      hint = '모두 합하면 몇 개일까요?';
+      const s = new Set([a+b]);
+      while (s.size < 4) { const c = (a+b) + r(-3, 3); if (c > 0) s.add(c); }
+      opts = shuffle([...s].map(String));
+    } else {
+      const big = Math.max(a, b) + 1, small = Math.min(a, b);
+      ans = String(big - small);
+      q = `${big} - ${small} = ?`;
+      hint = `${big}개에서 ${small}개를 빼면?`;
+      const s = new Set([big-small]);
+      while (s.size < 4) { const c = r(1, 7); s.add(c); }
+      opts = shuffle([...s].map(String));
+    }
+  } else if (grade === 3) {
+    // 7세 예비초등: 한자리 덧뺄셈, 10 만들기, 시계 정각
+    const kind = Math.random();
+    if (kind < 0.35) {
+      const hr = r(1, 12);
+      q = '시계가 가리키는 시각은?';
+      visual = makeClockSvg(hr, false);
+      ans = `${hr}시`;
+      hint = '긴 바늘이 12를 가리키고 있어요!';
+      const s = new Set([hr]);
+      while (s.size < 4) s.add(r(1, 12));
+      opts = shuffle([...s].map(h => `${h}시`));
+    } else {
+      const a = r(1, 9), b = 10 - a;
+      q = `10 만들기!\n${a} + □ = 10`;
+      ans = String(b);
+      hint = `${a}에 얼마를 더하면 10이 될까요?`;
+      const s = new Set([b]);
+      while (s.size < 4) { const c = r(1, 9); if (c !== b) s.add(c); }
+      opts = shuffle([...s].map(String));
+    }
+  } else {
+    // 초등 1학년: 두자리+한자리, 30분 시계
+    const kind = Math.random();
+    if (kind < 0.35) {
+      const hr = r(1, 12);
+      q = '지금은 몇 시 몇 분일까요?';
+      visual = makeClockSvg(hr, true);
+      ans = `${hr}시 30분`;
+      hint = '긴 바늘이 6(30분)을 가리키고 있어요!';
+      const s = new Set([`${hr}시 30분`, `${hr}시`, `${(hr%12)+1}시 30분`, `${(hr%12)+1}시`]);
+      opts = shuffle([...s]);
+    } else {
+      const a = r(11, 29), b = r(3, 9);
+      ans = String(a + b);
+      q = `${a} + ${b} = ?`;
+      hint = '일의 자리부터 더해 볼까요?';
+      const s = new Set([a+b]);
+      while (s.size < 4) { const c = (a+b) + r(-4, 4); if (c > 0) s.add(c); }
+      opts = shuffle([...s].map(String));
+    }
+  }
+
+  return { subj: 'math', tag: `${GRADES[grade-1].name} · 연산`, q, visual, hint, ans, opts };
+}
+
+function makeLangQuestion(subj, grade) {
+  const bank = subj === 'korean' ? KOREAN_BANK[grade] : ENGLISH_BANK[grade];
+  const item = bank[Math.floor(Math.random() * bank.length)];
+  return {
+    subj,
+    tag: `${GRADES[grade-1].name} · ${subj==='korean'?'한글·국어':'영어'}`,
+    q: item.q,
+    visual: `<span style="font-size:44px;">${item.visual}</span>`,
+    hint: item.hint,
+    ans: item.ans,
+    opts: shuffle(item.opts)
+  };
+}
+
+// ==================== APP STATE ====================
+let selectedSubj = 'mix';
+let selectedSets = 1;
+let quizQueue = [];
+let qIdx = 0;
+let combo = 0;
+let sessionCorrect = 0;
+let isWrongMode = false;
+let answeredCurrent = false;
+
+function getLevelInfo(xp) {
+  let lv = 1, need = 100, rem = xp;
+  while (rem >= need) { rem -= need; lv++; need += 30; }
+  return { lv, cur: rem, need };
+}
+
+function renderAvatar() {
+  const hat = localStorage.getItem(K.EQUIP_HAT) || '';
+  const pet = localStorage.getItem(K.EQUIP_PET) || '';
+  const skin = localStorage.getItem(K.EQUIP_SKIN) || '';
+  const skinItem = SHOP_ITEMS.find(i=>i.id===skin);
+  const fillCol = skinItem ? skinItem.color : '#fde047';
+  const strokeCol = skinItem ? skinItem.stroke : '#ca8a04';
+  const hatEmoji = hat ? (SHOP_ITEMS.find(i=>i.id===hat)?.emoji || '') : '';
+  const petEmoji = pet ? (SHOP_ITEMS.find(i=>i.id===pet)?.emoji || '') : '';
+
+  document.getElementById('heroSvg').innerHTML = `
+    <rect x="14" y="20" width="36" height="32" rx="7" fill="${fillCol}" stroke="${strokeCol}" stroke-width="3"/>
+    <rect x="20" y="29" width="6" height="7" rx="2" fill="#0f172a"/>
+    <rect x="38" y="29" width="6" height="7" rx="2" fill="#0f172a"/>
+    <path d="M24 41 Q32 47 40 41" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${hatEmoji ? `<text x="32" y="18" font-size="20" text-anchor="middle">${hatEmoji}</text>` : ''}
+    ${petEmoji ? `<text x="53" y="56" font-size="18" text-anchor="middle">${petEmoji}</text>` : ''}
+  `;
+}
+
+function applyTheme() {
+  document.body.className = '';
+  const th = localStorage.getItem(K.EQUIP_THEME);
+  if (th) {
+    const item = SHOP_ITEMS.find(i=>i.id===th);
+    if (item && item.cls) document.body.classList.add(item.cls);
+  }
+}
+
+function syncUI() {
+  applyTheme();
+  const name = localStorage.getItem(K.NAME) || '블록 히어로';
+  let grade = getInt(K.GRADE, 2);
+  if (grade < 1 || grade > 4) grade = 2;
+
+  const xp = getInt(K.XP, 0);
+  const coins = getInt(K.COINS, 0);
+  const { lv, cur, need } = getLevelInfo(xp);
+
+  if (localStorage.getItem(K.TODAY_DAY) !== todayStr()) {
+    document.getElementById('todaySetBadge').textContent = '오늘 0세트 완료';
+  } else {
+    document.getElementById('todaySetBadge').textContent = `오늘 ${getInt(K.TODAY_SETS, 0)}세트 완료`;
+  }
+
+  document.getElementById('hudName').textContent = name;
+  document.getElementById('nameInput').value = localStorage.getItem(K.NAME) || '';
+  document.getElementById('hudLv').textContent = `LV.${lv}`;
+  document.getElementById('hudCoins').textContent = coins;
+  document.getElementById('shopCoins').textContent = coins;
+  document.getElementById('hudXpBar').style.width = `${Math.min(100, Math.round(cur / need * 100))}%`;
+  document.getElementById('hudXpText').textContent = `${cur} / ${need} XP`;
+  document.getElementById('hudTitle').textContent = TITLES[Math.min(TITLES.length-1, Math.floor((lv-1)/2))];
+
+  renderAvatar();
+
+  document.getElementById('gradeGrid').innerHTML = GRADES.map(g =>
+    `<button class="grade-btn ${g.id===grade?'active':''}" onclick="saveGrade(${g.id})">${g.name}<span>${g.sub}</span></button>`
+  ).join('');
+
+  const streak = getInt(K.STREAK, 0);
+  document.getElementById('streakText').textContent = `연속 ${streak}일째`;
+  document.getElementById('stampRow').innerHTML = Array.from({length:7}, (_,i) => {
+    const done = i < Math.min(7, streak);
+    return `<div class="stamp-cell ${done?'done':''}"><span class="stamp-emoji">${done?'⭐':'⬜'}</span>${i+1}일</div>`;
+  }).join('');
+
+  const wrongs = getJson(K.WRONG_POOL, []);
+  const wBtn = document.getElementById('wrongBattleBtn');
+  if (wrongs.length > 0) {
+    wBtn.classList.remove('hidden');
+    document.getElementById('wrongCountBadge').textContent = wrongs.length;
+  } else {
+    wBtn.classList.add('hidden');
+  }
+
+  renderShop();
+  renderReport();
+}
+
+function saveName(val) {
+  const v = val.trim();
+  if (v) localStorage.setItem(K.NAME, v); else localStorage.removeItem(K.NAME);
+  syncUI();
+}
+function saveGrade(g) { localStorage.setItem(K.GRADE, String(g)); syncUI(); }
+function selectSubject(s) {
+  selectedSubj = s;
+  document.querySelectorAll('.subj-card').forEach(el => el.classList.toggle('selected', el.dataset.subj === s));
+}
+function selectSets(n) {
+  selectedSets = n;
+  const labels = [1,2,3,5];
+  document.querySelectorAll('#setChips .chip').forEach((el, idx) => el.classList.toggle('active', labels[idx] === n));
+}
+function switchTab(tab) {
+  ['home','arena','trace','shop','report'].forEach(t => document.getElementById('tab-'+t).classList.toggle('hidden', t !== tab));
+  document.getElementById('bottomNav').classList.toggle('hidden', tab === 'arena' || tab === 'trace');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (tab !== 'arena' && tab !== 'trace') syncUI();
+}
+
+// ==================== TRACING ENGINE ====================
+const TRACE_SETS = {
+  1: ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅎ'],
+  2: ['가','나','다','라','마','바','사','아'],
+  3: ['사과','나비','토끼','하늘','바다','우산'],
+  4: ['사랑','친구','학교','태극기','무지개']
+};
+let traceList = [], traceIdx = 0, penColor = '#22d3ee', traceDrawn = false, isDrawing = false;
+
+function startTracing() {
+  let grade = getInt(K.GRADE, 1);
+  if (grade < 1 || grade > 4) grade = 1;
+  traceList = [...TRACE_SETS[grade]];
+  traceIdx = 0;
+  switchTab('trace');
+  initTraceCanvas();
+}
+
+function initTraceCanvas() {
+  const canvas = document.getElementById('traceCanvas');
+  const rect = canvas.getBoundingClientRect();
+  const size = Math.max(280, Math.round(rect.width));
+  canvas.width = size;
+  canvas.height = size;
+  drawTraceGuide();
+
+  canvas.onpointerdown = (e) => {
+    isDrawing = true;
+    traceDrawn = true;
+    const ctx = canvas.getContext('2d');
+    const p = getCanvasPos(canvas, e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  };
+  canvas.onpointermove = (e) => {
+    if (!isDrawing) return;
+    const ctx = canvas.getContext('2d');
+    const p = getCanvasPos(canvas, e);
+    ctx.strokeStyle = penColor;
+    ctx.lineWidth = Math.max(12, canvas.width * 0.045);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  };
+  canvas.onpointerup = () => { isDrawing = false; };
+  canvas.onpointerleave = () => { isDrawing = false; };
+}
+
+function getCanvasPos(canvas, e) {
+  const r = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) * (canvas.width / r.width),
+    y: (e.clientY - r.top) * (canvas.height / r.height)
+  };
+}
+
+function drawTraceGuide() {
+  traceDrawn = false;
+  const ch = traceList[traceIdx];
+  document.getElementById('traceProgress').textContent = `${traceIdx + 1} / ${traceList.length}`;
+  document.getElementById('tracePrompt').textContent = `손가락으로 ‘${ch}’ 을(를) 따라 써 보세요!`;
+
+  const canvas = document.getElementById('traceCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // 4-grid dashed notebook lines
+  ctx.save();
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 8]);
+  ctx.beginPath();
+  ctx.moveTo(w/2, 0); ctx.lineTo(w/2, h);
+  ctx.moveTo(0, h/2); ctx.lineTo(w, h/2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Guide character
+  ctx.save();
+  const fontSize = ch.length >= 3 ? w * 0.32 : (ch.length === 2 ? w * 0.44 : w * 0.65);
+  ctx.font = `bold ${fontSize}px 'Jua', 'Pretendard', sans-serif`;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.strokeStyle = 'rgba(103, 232, 249, 0.35)';
+  ctx.lineWidth = 2;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(ch, w/2, h/2 + 6);
+  ctx.strokeText(ch, w/2, h/2 + 6);
+  ctx.restore();
+}
+
+function clearTraceCanvas() { drawTraceGuide(); }
+function setPenColor(c, btn) {
+  penColor = c;
+  btn.parentElement.querySelectorAll('.chip').forEach(el => el.style.borderColor = 'transparent');
+  btn.style.borderColor = '#fff';
+}
+function speakTrace() {
+  if (!('speechSynthesis' in window) || !traceList[traceIdx]) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(traceList[traceIdx]);
+    u.lang = 'ko-KR'; u.rate = 0.85;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+
+function completeTraceChar() {
+  if (!traceDrawn) {
+    document.getElementById('tracePrompt').textContent = '먼저 손가락으로 글자를 따라 써 보세요!';
+    playTone('no');
+    return;
+  }
+  playTone('ok');
+  addReward(15, 5);
+  spawnConfetti();
+  traceIdx++;
+  if (traceIdx >= traceList.length) {
+    playTone('lv');
+    document.getElementById('modalEmoji').textContent = '✍️';
+    document.getElementById('modalTitle').textContent = '글씨 연습 완료!';
+    document.getElementById('modalDesc').innerHTML = `${traceList.length}글자를 멋지게 따라 썼어요!<br>보너스 <b>🪙 +20 코인</b> 획득!`;
+    addReward(20, 20);
+    document.getElementById('rewardModal').classList.add('open');
+    switchTab('home');
+  } else {
+    drawTraceGuide();
+  }
+}
+
+function startQuest(wrongMode) {
+  isWrongMode = wrongMode;
+  let grade = getInt(K.GRADE, 2);
+  if (grade < 1 || grade > 4) grade = 2;
+  quizQueue = [];
+
+  if (wrongMode) {
+    quizQueue = getJson(K.WRONG_POOL, []).slice(0, 10);
+    if (!quizQueue.length) return;
+  } else {
+    const total = selectedSets * 10;
+    for (let i = 0; i < total; i++) {
+      let s = selectedSubj;
+      if (s === 'mix') { const r = i % 3; s = r === 0 ? 'math' : (r === 1 ? 'korean' : 'english'); }
+      quizQueue.push(s === 'math' ? makeMathQuestion(grade) : makeLangQuestion(s, grade));
+    }
+  }
+  qIdx = 0; combo = 0; sessionCorrect = 0;
+  switchTab('arena');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answeredCurrent = false;
+  const item = quizQueue[qIdx];
+  const total = quizQueue.length;
+  const isBoss = (qIdx + 1) % 5 === 0;
+
+  document.getElementById('arenaProgress').textContent = isBoss ? `🔥 BOSS ${qIdx + 1} / ${total}` : `${qIdx + 1} / ${total}`;
+  document.getElementById('monsterStage').classList.toggle('boss', isBoss);
+  document.getElementById('monsterHpBar').style.width = `${Math.round(((total - qIdx) / total) * 100)}%`;
+
+  const monsters = ['👾','🤖','🦖','👻'];
+  const mIcon = isBoss ? '🐲' : monsters[qIdx % monsters.length];
+  document.getElementById('monsterArt').innerHTML = `<span style="font-size:${isBoss?'54px':'42px'}; display:inline-block; animation:floatIdle 2s infinite;">${mIcon}</span>`;
+  document.getElementById('qTag').textContent = (isBoss ? '👑 보스전 · ' : '') + item.tag;
+  document.getElementById('qText').innerText = item.q;
+  document.getElementById('qVisual').innerHTML = item.visual || '';
+  document.getElementById('qHint').textContent = item.hint || '';
+
+  const cPill = document.getElementById('comboPill');
+  if (combo >= 2) { cPill.textContent = `🔥 ${combo} COMBO!`; cPill.classList.add('show'); }
+  else { cPill.classList.remove('show'); }
+
+  document.getElementById('choicesGrid').innerHTML = item.opts.map((opt, idx) =>
+    `<button class="choice-btn" onclick="submitChoice(${idx})">${opt}</button>`
+  ).join('');
+  document.getElementById('feedbackBanner').className = 'feedback-banner';
+}
+
+function submitChoice(idx) {
+  if (answeredCurrent) return;
+  answeredCurrent = true;
+  const item = quizQueue[qIdx];
+  const chosen = item.opts[idx];
+  const isOk = chosen === item.ans;
+  const isBoss = (qIdx + 1) % 5 === 0;
+
+  document.querySelectorAll('.choice-btn').forEach((b, i) => {
+    if (item.opts[i] === item.ans) b.classList.add('correct');
+    else if (i === idx && !isOk) b.classList.add('wrong');
+  });
+
+  const stats = getJson(K.SUBJ_STATS, { math:{t:0,c:0}, korean:{t:0,c:0}, english:{t:0,c:0} });
+  stats[item.subj].t += 1;
+  localStorage.setItem(K.TOTAL_SOLVED, String(getInt(K.TOTAL_SOLVED, 0) + 1));
+
+  const fb = document.getElementById('feedbackBanner');
+  const fbText = document.getElementById('feedbackText');
+
+  if (isOk) {
+    playTone('ok');
+    sessionCorrect++;
+    combo++;
+    stats[item.subj].c += 1;
+    localStorage.setItem(K.TOTAL_CORRECT, String(getInt(K.TOTAL_CORRECT, 0) + 1));
+    if (combo > getInt(K.MAX_COMBO, 0)) localStorage.setItem(K.MAX_COMBO, String(combo));
+
+    const bonusXp = (combo >= 3 ? 15 : 10) + (isBoss ? 10 : 0);
+    const gainCoin = (combo >= 3 ? 5 : 3) + (isBoss ? 5 : 0);
+    addReward(bonusXp, gainCoin);
+
+    document.getElementById('hudAvatar').classList.add('jump');
+    setTimeout(()=>document.getElementById('hudAvatar').classList.remove('jump'), 550);
+
+    const mArt = document.getElementById('monsterArt');
+    const mSpan = mArt.querySelector('span');
+    if (mSpan) { mSpan.classList.add('monster-hit'); setTimeout(()=>mSpan.classList.remove('monster-hit'), 560); }
+    const dmg = document.createElement('div');
+    dmg.className = 'float-dmg';
+    dmg.textContent = isBoss ? `💥 CRIT! +${bonusXp}XP` : `⚡ +${bonusXp}XP  +${gainCoin}🪙`;
+    document.getElementById('monsterStage').appendChild(dmg);
+    setTimeout(()=>dmg.remove(), 900);
+
+    fb.className = 'feedback-banner ok';
+    fbText.textContent = `${isBoss?'💥 보스 격파! ':'🎉 정답! '}+${bonusXp} XP · +${gainCoin} 🪙`;
+
+    if (isWrongMode) {
+      let wrongs = getJson(K.WRONG_POOL, []);
+      wrongs = wrongs.filter(w => w.q !== item.q);
+      localStorage.setItem(K.WRONG_POOL, JSON.stringify(wrongs));
+    }
+  } else {
+    playTone('no');
+    combo = 0;
+    fb.className = 'feedback-banner no';
+    fbText.textContent = `앗! 정답은 "${item.ans}" 이에요!`;
+
+    if (!isWrongMode) {
+      let wrongs = getJson(K.WRONG_POOL, []);
+      if (!wrongs.some(w => w.q === item.q)) {
+        wrongs.push(item);
+        localStorage.setItem(K.WRONG_POOL, JSON.stringify(wrongs.slice(-30)));
+      }
+    }
+  }
+  localStorage.setItem(K.SUBJ_STATS, JSON.stringify(stats));
+}
+
+function addReward(xpGain, coinGain) {
+  const oldLv = getLevelInfo(getInt(K.XP, 0)).lv;
+  const newXp = getInt(K.XP, 0) + xpGain;
+  const newCoins = getInt(K.COINS, 0) + coinGain;
+  localStorage.setItem(K.XP, String(newXp));
+  localStorage.setItem(K.COINS, String(newCoins));
+  if (getLevelInfo(newXp).lv > oldLv) { playTone('lv'); spawnConfetti(); }
+  syncUI();
+}
+
+function nextQuestion() {
+  qIdx++;
+  if (qIdx >= quizQueue.length) finishQuest();
+  else renderQuestion();
+}
+
+function finishQuest() {
+  playTone('lv');
+  spawnConfetti();
+  const t = todayStr();
+  if (localStorage.getItem(K.TODAY_DAY) !== t) { localStorage.setItem(K.TODAY_DAY, t); localStorage.setItem(K.TODAY_SETS, '0'); }
+  localStorage.setItem(K.TODAY_SETS, String(getInt(K.TODAY_SETS, 0) + (isWrongMode ? 1 : selectedSets)));
+
+  const lastDay = localStorage.getItem(K.LAST_DAY);
+  if (lastDay !== t) {
+    const yd = new Date(Date.now() - 86400000);
+    const yStr = `${yd.getFullYear()}-${String(yd.getMonth()+1).padStart(2,'0')}-${String(yd.getDate()).padStart(2,'0')}`;
+    localStorage.setItem(K.STREAK, String((lastDay === yStr) ? getInt(K.STREAK, 0) + 1 : 1));
+    localStorage.setItem(K.LAST_DAY, t);
+  }
+
+  const chestCoins = isWrongMode ? 20 : selectedSets * 15;
+  addReward(25, chestCoins);
+  document.getElementById('modalEmoji').textContent = '🏆';
+  document.getElementById('modalTitle').textContent = '퀘스트 대성공!';
+  document.getElementById('modalDesc').innerHTML = `${quizQueue.length}문제 중 <b>${sessionCorrect}문제</b> 정답!<br>보물상자 보너스 <b>🪙 +${chestCoins} 코인</b>과 <b>+25 XP</b>를 받았어요!`;
+  document.getElementById('rewardModal').classList.add('open');
+  switchTab('home');
+}
+
+function exitArena() { switchTab('home'); }
+function closeModal() { document.getElementById('rewardModal').classList.remove('open'); }
+
+function renderShop() {
+  const unlocked = getJson(K.UNLOCKED, []);
+  const coins = getInt(K.COINS, 0);
+  const eqHat = localStorage.getItem(K.EQUIP_HAT);
+  const eqPet = localStorage.getItem(K.EQUIP_PET);
+  const eqSkin = localStorage.getItem(K.EQUIP_SKIN);
+  const eqTheme = localStorage.getItem(K.EQUIP_THEME);
+
+  document.getElementById('shopGrid').innerHTML = SHOP_ITEMS.map(item => {
+    const owned = unlocked.includes(item.id);
+    const isEq = (item.type==='hat'&&eqHat===item.id) || (item.type==='pet'&&eqPet===item.id) || (item.type==='skin'&&eqSkin===item.id) || (item.type==='theme'&&eqTheme===item.id);
+    let btnHtml = '';
+    if (isEq) btnHtml = `<button class="btn-3d btn-slate" style="padding:8px; font-size:13px;" onclick="toggleEquip('${item.id}')">장착중 (해제)</button>`;
+    else if (owned) btnHtml = `<button class="btn-3d btn-cyan" style="padding:8px; font-size:13px;" onclick="toggleEquip('${item.id}')">장착하기</button>`;
+    else btnHtml = `<button class="btn-3d ${coins>=item.price?'btn-gold':'btn-slate'}" style="padding:8px; font-size:13px;" onclick="buyItem('${item.id}')">🪙 ${item.price}</button>`;
+    return `<div class="shop-item ${isEq?'equipped':''}"><div class="shop-emoji">${item.emoji}</div><div class="shop-name">${item.name}</div>${btnHtml}</div>`;
+  }).join('');
+}
+
+function buyItem(id) {
+  const item = SHOP_ITEMS.find(i=>i.id===id);
+  const coins = getInt(K.COINS, 0);
+  if (!item || coins < item.price) return;
+  localStorage.setItem(K.COINS, String(coins - item.price));
+  const unlocked = getJson(K.UNLOCKED, []);
+  if (!unlocked.includes(id)) unlocked.push(id);
+  localStorage.setItem(K.UNLOCKED, JSON.stringify(unlocked));
+  playTone('coin');
+  toggleEquip(id);
+}
+
+function toggleEquip(id) {
+  const item = SHOP_ITEMS.find(i=>i.id===id);
+  if (!item) return;
+  const key = item.type==='hat' ? K.EQUIP_HAT : (item.type==='pet' ? K.EQUIP_PET : (item.type==='skin' ? K.EQUIP_SKIN : K.EQUIP_THEME));
+  if (localStorage.getItem(key) === id) localStorage.removeItem(key);
+  else localStorage.setItem(key, id);
+  syncUI();
+}
+
+function renderReport() {
+  const total = getInt(K.TOTAL_SOLVED, 0);
+  const correct = getInt(K.TOTAL_CORRECT, 0);
+  document.getElementById('repTotal').textContent = total;
+  document.getElementById('repAcc').textContent = `${total > 0 ? Math.round((correct/total)*100) : 0}%`;
+  document.getElementById('repMaxCombo').textContent = getInt(K.MAX_COMBO, 0);
+
+  const stats = getJson(K.SUBJ_STATS, { math:{t:0,c:0}, korean:{t:0,c:0}, english:{t:0,c:0} });
+  const names = { math: '🔢 연산·시계 배틀', korean: '📖 한글·낱말 탐험', english: '🔤 영어 어드벤처' };
+  document.getElementById('repSubjects').innerHTML = Object.keys(names).map(k => {
+    const s = stats[k] || {t:0,c:0};
+    const rate = s.t > 0 ? Math.round((s.c/s.t)*100) : 0;
+    return `<div style="background:#0f172a; border:1.5px solid var(--border); border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-weight:700; font-size:14px;">${names[k]}</span>
+      <span style="font-family:var(--font-mono); font-size:13px; color:var(--muted);">${s.c}/${s.t}문제 (${rate}%)</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('soundToggleBtn').textContent = localStorage.getItem(K.SOUND) === 'off' ? '🔇 꺼짐' : '🔊 켜짐';
+}
+
+function toggleSound() {
+  localStorage.setItem(K.SOUND, localStorage.getItem(K.SOUND) === 'off' ? 'on' : 'off');
+  syncUI();
+}
+
+function spawnConfetti() {
+  const layer = document.getElementById('confettiLayer');
+  const colors = ['#facc15','#22c55e','#06b6d4','#f43f5e','#a855f7'];
+  for (let i = 0; i < 36; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = (Math.random() * 0.4) + 's';
+    layer.appendChild(p);
+    setTimeout(() => p.remove(), 1800);
+  }
+}
+
+syncUI();
+</script>
+</body>
+</html>
