@@ -1233,10 +1233,10 @@
     </div>
     <div class="top-actions">
       <button class="pill-stat" id="userBadgeBtn" onclick="openAuthModal()" style="cursor:pointer; background:#EFF6FF; border-color:#93C5FD; color:#1E40AF;">👤 <span id="curUserLbl">대은이</span> ▾</button>
-      <div class="pill-stat" title="모은 별">⭐ <span id="starCount">0</span></div>
-      <button class="icon-btn" id="bgmToggle" title="배경음악 켜기/끄기">🎵</button>
+      <button class="pill-stat" id="starBtn" onclick="openCouponShop()" title="별 교환권 상점" style="cursor:pointer;">⭐ <span id="starCount">0</span> 🎁</button>
+      <button class="icon-btn" id="bgmToggle" title="배경음악 음량 (0~3단계)" style="width:auto; padding:0 8px; font-size:13px;">🎵1</button>
       <button class="icon-btn" id="darkToggle" title="눈 편한 다크 모드">🌙</button>
-      <button class="icon-btn" id="soundToggle" title="소리 켜기/끄기">🔊</button>
+      <button class="icon-btn" id="soundToggle" title="효과음·목소리 음량 (0~3단계)" style="width:auto; padding:0 8px; font-size:13px;">🔉2</button>
       <button class="icon-btn" id="parentBtn" title="부모님 확인">🔒</button>
     </div>
   </header>
@@ -1525,12 +1525,51 @@
       <div style="font-weight:800; font-size:14px; margin-bottom:6px;">최근 학습 시간·세션 기록</div>
       <div id="pSessionLog" style="margin-bottom:14px; display:flex; flex-direction:column; gap:6px;"></div>
       <div style="font-weight:800; font-size:14px; margin-bottom:6px;">자주 헷갈린 문제</div>
-      <div id="mistakeList" style="margin-bottom:16px;"></div>
+      <div id="mistakeList" style="margin-bottom:14px;"></div>
+      <div style="font-weight:800; font-size:14px; margin-bottom:6px;">🎟️ 발급된 보상 교환권 관리</div>
+      <div id="pCouponList" style="margin-bottom:16px; display:flex; flex-direction:column; gap:6px;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="tool-btn" onclick="resetTodayProgress()">오늘 진도만 초기화</button>
         <button class="tool-btn" style="color:#DC2626;" onclick="resetAllData()">전체 기록 초기화</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="couponModal">
+  <div class="modal-card" style="max-height:82vh; overflow-y:auto;">
+    <div class="modal-head">
+      <div class="section-title">🎁 별 교환권 상점</div>
+      <button class="icon-btn" onclick="closeCouponShop()">✕</button>
+    </div>
+    <div style="background:#FEF3C7; border:2px solid #FDE68A; border-radius:14px; padding:10px 12px; font-weight:800; color:#92400E; margin-bottom:12px;">
+      ⭐ 지금 모은 별: <span id="shopStarCount">0</span>개
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:14px;">
+      <button class="tool-btn" style="padding:12px 8px; text-align:center;" onclick="buyCoupon('🍬 젤리·초콜릿 교환권', 30)">
+        <div style="font-size:26px;">🍬</div>
+        <div style="font-weight:800; margin:4px 0;">젤리·초콜릿</div>
+        <div style="color:#D97706; font-weight:900;">⭐ 30개</div>
+      </button>
+      <button class="tool-btn" style="padding:12px 8px; text-align:center;" onclick="buyCoupon('🍦 아이스크림 교환권', 50)">
+        <div style="font-size:26px;">🍦</div>
+        <div style="font-weight:800; margin:4px 0;">아이스크림</div>
+        <div style="color:#D97706; font-weight:900;">⭐ 50개</div>
+      </button>
+      <button class="tool-btn" style="padding:12px 8px; text-align:center;" onclick="buyCoupon('🍪 과자 1봉지 교환권', 50)">
+        <div style="font-size:26px;">🍪</div>
+        <div style="font-weight:800; margin:4px 0;">과자 1봉지</div>
+        <div style="color:#D97706; font-weight:900;">⭐ 50개</div>
+      </button>
+      <button class="tool-btn" style="padding:12px 8px; text-align:center;" onclick="buyCoupon('🎁 특별 선물 교환권', 100)">
+        <div style="font-size:26px;">🎁</div>
+        <div style="font-weight:800; margin:4px 0;">특별 선물</div>
+        <div style="color:#D97706; font-weight:900;">⭐ 100개</div>
+      </button>
+    </div>
+    <div id="couponShopMsg" style="font-size:13px; font-weight:800; color:#059669; min-height:18px; margin-bottom:8px;"></div>
+    <div style="font-weight:800; font-size:14px; margin-bottom:6px;">🎟️ 내 교환권함 (엄마·아빠께 보여주세요!)</div>
+    <div id="myCouponList" style="display:flex; flex-direction:column; gap:6px;"></div>
   </div>
 </div>
 
@@ -1592,11 +1631,12 @@ function buildStateForUser() {
     todaySec: lsGet('daeeun_today_sec', 0),
     stamps: lsGet('daeeun_stamps', []),
     stickers: lsGet('daeeun_stickers', []),
+    coupons: lsGet('daeeun_coupons', []),
     mistakes: lsGet('daeeun_mistakes', []),
     sessions: lsGet('daeeun_sessions', []),
     stats: lsGet('daeeun_stats', { solved: 0, correct: 0, totalSec: 0 }),
-    sound: lsGet('daeeun_sound', true),
-    bgm: lsGet('daeeun_bgm', true),
+    sfxLv: lsGet('daeeun_sfx_lv', 2),
+    bgmLv: lsGet('daeeun_bgm_lv', 1),
     dark: lsGet('daeeun_dark', false),
     theme: lsGet('daeeun_theme', 'medieval')
   };
@@ -1611,6 +1651,64 @@ function buildStateForUser() {
 
 let state = buildStateForUser();
 
+const SYNC_URL = 'https://script.google.com/macros/s/AKfycby_lQtolLSWqFQrRcjEP5fVU9dm8xVzJQBDt1h1ELA4807zQ1CvYANQMBHInUvSUDoW/exec';
+async function syncPull(silent = true) {
+  try {
+    const res = await fetch(SYNC_URL + '?t=' + Date.now());
+    const data = await res.json();
+    if (!data || !data.ok || !data.users) return;
+    Object.keys(data.users).forEach(uid => {
+      const u = data.users[uid];
+      accounts[uid] = { pw: u.pw || '' };
+      if (u.state && typeof u.state === 'object' && Object.keys(u.state).length > 0) {
+        const pfx = uid === '대은이' ? '' : `__${uid}`;
+        const localStats = rawGet(`daeeun_stats${pfx}`, { solved: 0 });
+        const remoteSolved = (u.state.stats && u.state.stats.solved) || 0;
+        if (remoteSolved >= (localStats.solved || 0) || !localStats.solved) {
+          Object.entries(u.state).forEach(([k, v]) => rawSet(k + pfx, v));
+        }
+      }
+    });
+    rawSet('daeeun_accounts', accounts);
+    state = buildStateForUser();
+    renderHome();
+    if (!silent) renderAuthChips();
+  } catch (e) {}
+}
+
+async function syncPush(logObj = null) {
+  try {
+    const payload = {
+      id: currentUser,
+      pw: (accounts[currentUser] && accounts[currentUser].pw) || '',
+      state: {
+        daeeun_stage: state.stage,
+        daeeun_stars: state.stars,
+        daeeun_streak: state.streak,
+        daeeun_last_date: state.lastDate,
+        daeeun_today_date: state.todayDate,
+        daeeun_today_ko: state.todayKo,
+        daeeun_today_math: state.todayMath,
+        daeeun_today_en: state.todayEn,
+        daeeun_today_sec: state.todaySec,
+        daeeun_stamps: state.stamps,
+        daeeun_stickers: state.stickers,
+        daeeun_coupons: state.coupons,
+        daeeun_mistakes: state.mistakes,
+        daeeun_sessions: state.sessions,
+        daeeun_stats: state.stats,
+        daeeun_theme: state.theme
+      },
+      log: logObj
+    };
+    await fetch(SYNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {}
+}
+
 /* ---------- Sound (Web Audio + Speech) ---------- */
 let audioCtx = null;
 function unlockAudio() {
@@ -1623,18 +1721,22 @@ function unlockAudio() {
 }
 document.addEventListener('pointerdown', unlockAudio, { passive: true });
 
+const SFX_VOLS = [0, 0.25, 0.55, 0.9];
+const BGM_VOLS = [0, 0.05, 0.12, 0.24];
+
 function playTone(freqs, dur = 0.12) {
-  if (!state.sound) return;
+  if (!state.sfxLv) return;
   unlockAudio();
   if (!audioCtx) return;
   try {
+    const v = 0.22 * (SFX_VOLS[state.sfxLv] || 0.5);
     freqs.forEach((f, idx) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'triangle';
       osc.frequency.value = f;
       const t = audioCtx.currentTime + idx * dur;
-      gain.gain.setValueAtTime(0.28, t);
+      gain.gain.setValueAtTime(v, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -1762,8 +1864,8 @@ function playNextBgm() {
     try {
       const bSrc = (window.__INLINE_AUDIO && window.__INLINE_AUDIO['./' + item.src]) || item.src;
       bgmAudio = new Audio(bSrc);
-      bgmAudio.volume = 0.25; // extra soft
-      bgmAudio.onended = () => { if (state.bgm && state.sound) playNextBgm(); };
+      bgmAudio.volume = BGM_VOLS[state.bgmLv] || 0.05;
+      bgmAudio.onended = () => { if (state.bgmLv > 0) playNextBgm(); };
       bgmAudio.play().catch(() => {});
     } catch (e) {}
   } else {
@@ -1772,7 +1874,7 @@ function playNextBgm() {
 }
 
 function startBgm() {
-  if (!state.bgm || !state.sound) return;
+  if (!state.bgmLv) return;
   if (bgmSynthTimer) return;
   if (bgmAudio && !bgmAudio.paused) return;
   playNextBgm();
@@ -1782,14 +1884,15 @@ function stopBgm() {
 }
 
 function speak(text, lang = 'ko-KR') {
-  if (!state.sound) return;
+  if (!state.sfxLv) return;
+  const vol = SFX_VOLS[state.sfxLv] || 0.55;
   const src = AUDIO_MAP[text];
   if (src) {
     try {
       if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
       const inl = (window.__INLINE_AUDIO && window.__INLINE_AUDIO['./' + src]) || src;
       currentAudio = new Audio(inl);
-      currentAudio.volume = 1;
+      currentAudio.volume = vol;
       currentAudio.play().catch(() => {});
       return;
     } catch (e) {}
@@ -1800,7 +1903,7 @@ function speak(text, lang = 'ko-KR') {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
       u.rate = 0.9;
-      u.volume = 1;
+      u.volume = vol;
       window.speechSynthesis.speak(u);
       return;
     } catch (e) {}
@@ -2410,8 +2513,10 @@ function renderHome() {
   document.body.classList.toggle('dark-mode', !!state.dark);
   renderKingdomStage();
   document.getElementById('darkToggle').textContent = state.dark ? '☀️' : '🌙';
-  document.getElementById('soundToggle').textContent = state.sound ? '🔊' : '🔇';
-  document.getElementById('bgmToggle').textContent = (state.bgm && state.sound) ? '🎵' : '🔕';
+  const sfxIcons = ['🔇', '🔈1', '🔉2', '🔊3'];
+  const bgmIcons = ['🔕', '🎵1', '🎵2', '🎵3'];
+  document.getElementById('soundToggle').textContent = sfxIcons[state.sfxLv ?? 2];
+  document.getElementById('bgmToggle').textContent = bgmIcons[state.bgmLv ?? 1];
 
   document.querySelectorAll('.stage-btn').forEach(b => {
     b.classList.toggle('active', Number(b.dataset.stage) === state.stage);
@@ -2479,18 +2584,23 @@ document.getElementById('darkToggle').onclick = () => {
 };
 
 document.getElementById('soundToggle').onclick = () => {
-  state.sound = !state.sound;
-  lsSet('daeeun_sound', state.sound);
-  if (!state.sound) stopBgm();
-  else if (state.bgm) startBgm();
+  state.sfxLv = ((state.sfxLv ?? 2) + 1) % 4;
+  lsSet('daeeun_sfx_lv', state.sfxLv);
+  if (state.sfxLv > 0) playTone([520, 660], 0.07);
   renderHome();
 };
 
 document.getElementById('bgmToggle').onclick = () => {
-  state.bgm = !state.bgm;
-  lsSet('daeeun_bgm', state.bgm);
-  if (state.bgm) startBgm();
-  else stopBgm();
+  state.bgmLv = ((state.bgmLv ?? 1) + 1) % 4;
+  lsSet('daeeun_bgm_lv', state.bgmLv);
+  if (state.bgmLv === 0) {
+    stopBgm();
+  } else if (bgmAudio && !bgmAudio.paused) {
+    bgmAudio.volume = BGM_VOLS[state.bgmLv];
+  } else {
+    stopBgm();
+    startBgm();
+  }
   renderHome();
 };
 
@@ -2709,6 +2819,7 @@ function finishQuiz() {
   const subjKor = quiz.subj === 'ko' ? '한글' : (quiz.subj === 'math' ? '수학' : '영어');
   state.sessions = [{ time: `${TODAY_KEY.slice(5)} ${nowStr}`, subj: subjKor, stage: state.stage, score: quiz.score, sec: elapsedSec }, ...(state.sessions || [])].slice(0, 15);
   lsSet('daeeun_sessions', state.sessions);
+  syncPush({ subj: subjKor, stage: state.stage, score: quiz.score, sec: elapsedSec, mistakes: state.mistakes.slice(0, 5) });
 
   const roundNum = Math.max(1, Math.round(solvedToday / 10));
   const subjName = quiz.subj === 'ko' ? '한글' : (quiz.subj === 'math' ? '수학' : '영어');
@@ -2922,6 +3033,65 @@ function unlockParent() {
 
   const ml = document.getElementById('mistakeList');
   ml.innerHTML = state.mistakes.length ? state.mistakes.map(m => `<span class="mistake-chip">${m}</span>`).join('') : '<span style="font-size:13px; color:var(--muted);">아직 틀린 문제가 없어요!</span>';
+  renderParentCoupons();
+}
+
+function renderParentCoupons() {
+  const pc = document.getElementById('pCouponList');
+  if (!pc) return;
+  const list = state.coupons || [];
+  pc.innerHTML = list.length ? list.map((c, idx) => `
+    <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:7px 10px; font-size:12.5px;">
+      <span><strong>${c.name}</strong> <span style="color:var(--muted);">(${c.date})</span></span>
+      ${c.used ? '<span style="color:#059669; font-weight:800;">사용 완료 ✓</span>' : `<button class="tool-btn" style="padding:4px 8px; font-size:11.5px;" onclick="useCouponParent(${idx})">사용 처리</button>`}
+    </div>
+  `).join('') : '<span style="font-size:13px; color:var(--muted);">아직 발급된 교환권이 없어요.</span>';
+}
+
+function useCouponParent(idx) {
+  if (!state.coupons || !state.coupons[idx]) return;
+  state.coupons[idx].used = true;
+  lsSet('daeeun_coupons', state.coupons);
+  syncPush();
+  renderParentCoupons();
+}
+
+function openCouponShop() {
+  document.getElementById('couponShopMsg').textContent = '';
+  renderCouponShop();
+  document.getElementById('couponModal').classList.add('open');
+}
+function closeCouponShop() { document.getElementById('couponModal').classList.remove('open'); }
+function renderCouponShop() {
+  document.getElementById('shopStarCount').textContent = state.stars;
+  const box = document.getElementById('myCouponList');
+  const list = state.coupons || [];
+  box.innerHTML = list.length ? list.map(c => `
+    <div style="display:flex; justify-content:space-between; align-items:center; background:${c.used ? '#F1F5F9' : '#FFFBEB'}; border:1.5px solid ${c.used ? '#CBD5E1' : '#FCD34D'}; border-radius:12px; padding:9px 12px; font-size:13px;">
+      <span><strong>${c.name}</strong> <span style="color:var(--muted); font-size:11.5px;">(${c.date})</span></span>
+      <span style="font-weight:900; color:${c.used ? '#64748B' : '#D97706'};">${c.used ? '사용 완료' : '사용 가능 🎟️'}</span>
+    </div>
+  `).join('') : '<span style="font-size:13px; color:var(--muted);">별을 모아서 교환권을 받아 보세요!</span>';
+}
+function buyCoupon(name, cost) {
+  const msg = document.getElementById('couponShopMsg');
+  if (state.stars < cost) {
+    sfxBad();
+    msg.style.color = '#DC2626';
+    msg.textContent = `별이 ${cost - state.stars}개 더 필요해요! 문제 풀고 모으자!`;
+    return;
+  }
+  state.stars -= cost;
+  lsSet('daeeun_stars', state.stars);
+  const dt = new Date().toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' });
+  state.coupons = [{ name, cost, date: dt, used: false }, ...(state.coupons || [])];
+  lsSet('daeeun_coupons', state.coupons);
+  sfxFanfare();
+  syncPush();
+  msg.style.color = '#059669';
+  msg.textContent = `🎉 "${name}" 발급 완료! 엄마·아빠께 보여주세요!`;
+  renderCouponShop();
+  renderHome();
 }
 
 function resetTodayProgress() {
@@ -2972,9 +3142,12 @@ function registerAccount() {
   currentUser = id;
   rawSet('daeeun_cur_user', id);
   state = buildStateForUser();
+  syncPush();
   closeAuthModal();
   renderHome();
 }
+
+syncPull();
 
 function resetAllData() {
   localStorage.clear();
