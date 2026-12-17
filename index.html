@@ -215,12 +215,12 @@
     background: #FACC15; color: #1E293B; border-color: #FEF08A; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
   }
   .rpg-stage {
-    display: grid; grid-template-columns: 124px 1fr; gap: 12px; align-items: center; position: relative; z-index: 2;
+    display: grid; grid-template-columns: 136px 1fr; gap: 12px; align-items: center; position: relative; z-index: 2;
   }
   .rpg-scene {
     background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(16,185,129,0.28) 78%, rgba(5,150,105,0.45) 100%);
     border: 2px solid rgba(255,255,255,0.34);
-    border-radius: 20px; height: 112px; padding: 8px 6px; text-align: center; position: relative; overflow: hidden; cursor: pointer;
+    border-radius: 20px; height: 124px; padding: 6px; text-align: center; position: relative; overflow: hidden; cursor: pointer;
   }
   .rpg-sky {
     position: absolute; top: 5px; left: 0; right: 0; font-size: 13px; opacity: 0.9;
@@ -2775,28 +2775,89 @@ function hopVillageHero() {
   setTimeout(() => el.classList.remove('hop'), 480);
 }
 
-const EVO_STEPS = [
-  { lv: 1,  name: '견습 출발',     gear: '🤖',         baseIdx: 0, aura: '', desc: '기본 캐릭터와 작은 캠프에서 출발!' },
-  { lv: 2,  name: '수호 방패 장착', gear: '🛡️🤖',       baseIdx: 0, aura: '', desc: '든든한 수호 방패가 손에 생겨요!' },
-  { lv: 3,  name: '번쩍 헬멧 착용', gear: '🪖🤖🛡️',     baseIdx: 0, aura: '', desc: '머리에 멋진 헬멧을 써요!' },
-  { lv: 4,  name: '파워 망치 강화', gear: '🪖🤖🔨',     baseIdx: 0, aura: '', desc: '더 강력한 망치로 업그레이드!' },
-  { lv: 5,  name: '2층 기지 건설',  gear: '🪖🤖⚔️',     baseIdx: 1, aura: '', desc: '배경 성·기지가 2층 요새로 커져요!' },
-  { lv: 6,  name: '영웅 망토 바람', gear: '🦸🤖⚔️',     baseIdx: 1, aura: '', desc: '멋진 영웅 망토가 휘날려요!' },
-  { lv: 7,  name: '꼬마 펫 합류',   gear: '🦸🤖⚔️🐶',   baseIdx: 1, aura: '', desc: '귀여운 펫 친구가 함께 걸어요!' },
-  { lv: 8,  name: '번개 스파크 빛', gear: '🦸🤖⚡🐶',   baseIdx: 1, aura: '0 0 12px rgba(250,204,21,0.9)', desc: '캐릭터 주위에 황금 번개 빛이 나요!' },
-  { lv: 9,  name: '대왕국 성 완공', gear: '🦸🤖⚡🐶',   baseIdx: 2, aura: '0 0 14px rgba(250,204,21,0.95)', desc: '배경이 웅장한 대왕국 성·사령부로 변신!' },
-  { lv: 10, name: '황금 왕관 대관식', gear: '👑🤖⚔️🐶✨', baseIdx: 2, aura: '0 0 18px rgba(251,191,36,1)', desc: '황금 왕관과 반짝이는 별빛 오라 장착!' },
-  { lv: 15, name: '불꽃 수호자',   gear: '👑🤖🔥🐶✨', baseIdx: 2, aura: '0 0 20px rgba(249,115,22,1)', desc: '뜨거운 불꽃 이펙트가 따라다녀요!' },
-  { lv: 20, name: '전설의 수호룡', gear: '👑🤖🔥🐉✨', baseIdx: 3, aura: '0 0 22px rgba(168,85,247,0.95)', desc: '꼬마 펫이 전설의 드래곤으로 진화!' },
-  { lv: 30, name: '다이아 사령관', gear: '💎👑🤖🐉✨', baseIdx: 3, aura: '0 0 24px rgba(56,189,248,1)', desc: '눈부신 다이아몬드 빛 오라!' },
-  { lv: 50, name: '무지개 마스터', gear: '🌈👑🤖🐉✨', baseIdx: 3, aura: '0 0 26px rgba(244,114,182,1)', desc: '영롱한 무지개 빛을 두른 마스터!' },
-  { lv: 75, name: '은하계 영웅',   gear: '🌌👑🤖🐉⚡', baseIdx: 3, aura: '0 0 28px rgba(129,140,248,1)', desc: '우주의 별빛이 함께하는 최강 영웅!' },
-  { lv: 100,name: '전설의 만렙 왕', gear: '🏆👑🤖🐉🌟', baseIdx: 3, aura: '0 0 32px rgba(250,204,21,1)', desc: '100레벨 달성! 최강 황금빛 전설 왕국!' }
-];
+const EVO_THEMES = {
+  medieval: [
+    { lv: 1,  name: '견습 기사 출발', gear: '🤖',         baseIdx: 0, aura: '', desc: '작은 야영지에서 첫 모험을 시작해요!' },
+    { lv: 2,  name: '수호 방패 장착', gear: '🛡️🤖',       baseIdx: 0, aura: '', desc: '튼튼한 수호 방패가 손에 생겨요!' },
+    { lv: 3,  name: '강철 투구 착용', gear: '🪖🤖🛡️',     baseIdx: 0, aura: '', desc: '반짝이는 기사 투구를 써요!' },
+    { lv: 4,  name: '성기사 망치',   gear: '🪖🤖🔨',     baseIdx: 0, aura: '', desc: '파워 망치로 업그레이드!' },
+    { lv: 5,  name: '돌성 요새 건설', gear: '🪖🤖⚔️',     baseIdx: 1, aura: '', desc: '캠프가 2층 돌성 요새로 커져요!' },
+    { lv: 6,  name: '영웅 망토 바람', gear: '🦸🤖⚔️',     baseIdx: 1, aura: '', desc: '멋진 기사 망토가 휘날려요!' },
+    { lv: 7,  name: '충성 펫 합류',   gear: '🦸🤖⚔️🐶',   baseIdx: 1, aura: '', desc: '귀여운 기사단 강아지가 합류해요!' },
+    { lv: 8,  name: '번개 검기 발동', gear: '🦸🤖⚡🐶',   baseIdx: 1, aura: '0 0 12px rgba(250,204,21,0.9)', desc: '황금 번개 오라가 빛나요!' },
+    { lv: 9,  name: '대왕국 성 완공', gear: '🦸🤖⚡🐶',   baseIdx: 2, aura: '0 0 14px rgba(250,204,21,0.95)', desc: '웅장한 중세 대왕국 성이 완공!' },
+    { lv: 10, name: '황금 왕관 대관식', gear: '👑🤖⚔️🐶✨', baseIdx: 2, aura: '0 0 18px rgba(251,191,36,1)', desc: '황금 왕관을 쓴 진짜 왕자님!' },
+    { lv: 15, name: '불꽃 기사단장', gear: '👑🤖🔥🐶✨', baseIdx: 2, aura: '0 0 20px rgba(249,115,22,1)', desc: '타오르는 불꽃 이펙트 장착!' },
+    { lv: 20, name: '전설의 수호룡', gear: '👑🤖🔥🐉✨', baseIdx: 3, aura: '0 0 22px rgba(168,85,247,0.95)', desc: '수호 드래곤이 왕국을 지켜요!' },
+    { lv: 30, name: '다이아 국왕',   gear: '💎👑🤖🐉✨', baseIdx: 3, aura: '0 0 24px rgba(56,189,248,1)', desc: '눈부신 다이아몬드 빛 왕국!' },
+    { lv: 50, name: '무지개 성주',   gear: '🌈👑🤖🐉✨', baseIdx: 3, aura: '0 0 26px rgba(244,114,182,1)', desc: '영롱한 무지개 축복을 받아요!' },
+    { lv: 75, name: '천상계 영웅',   gear: '🌌👑🤖🐉⚡', baseIdx: 3, aura: '0 0 28px rgba(129,140,248,1)', desc: '별빛이 함께하는 전설의 기사!' },
+    { lv: 100,name: '전설의 만렙 왕', gear: '🏆👑🤖🐉🌟', baseIdx: 3, aura: '0 0 32px rgba(250,204,21,1)', desc: '100레벨 달성! 최강 황금 왕국!' }
+  ],
+  army: [
+    { lv: 1,  name: '훈련병 입대',   gear: '🪖',         baseIdx: 0, aura: '', desc: '작은 야전 텐트에서 첫 훈련 시작!' },
+    { lv: 2,  name: '방탄 조끼 보급', gear: '🦺🪖',       baseIdx: 0, aura: '', desc: '든든한 전술 방탄 조끼 착용!' },
+    { lv: 3,  name: '정찰 무전기',   gear: '📻🪖🦺',     baseIdx: 0, aura: '', desc: '작전 통신 무전기를 지급받아요!' },
+    { lv: 4,  name: '특수 전술 배낭', gear: '🎒🪖📻',     baseIdx: 0, aura: '', desc: '완전 군장으로 작전 준비 완료!' },
+    { lv: 5,  name: '전술 초소 건설', gear: '🚧🪖🎖️',     baseIdx: 1, aura: '', desc: '바리케이드 전술 초소가 세워져요!' },
+    { lv: 6,  name: '특급 정찰대원', gear: '🔭🪖🎖️',     baseIdx: 1, aura: '', desc: '어디든 찾아내는 정찰 스페셜리스트!' },
+    { lv: 7,  name: '군견 셰퍼드',   gear: '🪖🎖️🐕',     baseIdx: 1, aura: '', desc: '용감한 수색 군견 파트너 합류!' },
+    { lv: 8,  name: '야간 작전 오라', gear: '🪖⚡🐕🎖️',   baseIdx: 1, aura: '0 0 12px rgba(34,197,94,0.9)', desc: '야간 투시 작전 모드 발동!' },
+    { lv: 9,  name: '탱크 사령부',   gear: '🪖⚡🐕🚜',   baseIdx: 2, aura: '0 0 14px rgba(34,197,94,0.95)', desc: '강력한 탱크 기갑 사령부 완공!' },
+    { lv: 10, name: '특수부대 대장', gear: '🎖️🪖🚜🐕✨', baseIdx: 2, aura: '0 0 18px rgba(250,204,21,1)', desc: '금빛 훈장을 단 정예 대장!' },
+    { lv: 15, name: '화력 지원대',   gear: '🎖️🪖🔥🐕✨', baseIdx: 2, aura: '0 0 20px rgba(249,115,22,1)', desc: '막강한 불꽃 화력 지원!' },
+    { lv: 20, name: '전투 헬기 출격', gear: '🎖️🪖🚁🐕✨', baseIdx: 3, aura: '0 0 22px rgba(56,189,248,0.95)', desc: '하늘을 지키는 특수 헬기 배치!' },
+    { lv: 30, name: '다이아 사령관', gear: '💎🎖️🪖🚁✨', baseIdx: 3, aura: '0 0 24px rgba(56,189,248,1)', desc: '최정예 다이아 특수 사령관!' },
+    { lv: 50, name: '무적 연합 사단', gear: '🌈🎖️🪖🚁✨', baseIdx: 3, aura: '0 0 26px rgba(244,114,182,1)', desc: '어디서나 승리하는 무적 부대!' },
+    { lv: 75, name: '우주 방위 사령관', gear: '🌌🎖️🪖🚁⚡', baseIdx: 3, aura: '0 0 28px rgba(129,140,248,1)', desc: '지구를 지키는 최강 특수부대!' },
+    { lv: 100,name: '전설의 총사령관', gear: '🏆🎖️🪖🚁🌟', baseIdx: 3, aura: '0 0 32px rgba(250,204,21,1)', desc: '100레벨 달성! 전설의 5성 총사령관!' }
+  ],
+  roblox: [
+    { lv: 1,  name: '블록 초보자',   gear: '🧱',         baseIdx: 0, aura: '', desc: '네모 블록 하나에서 시작해요!' },
+    { lv: 2,  name: '나무 방패 제작', gear: '🛡️🧱',       baseIdx: 0, aura: '', desc: '블록으로 튼튼한 방패를 만들어요!' },
+    { lv: 3,  name: '블록 헬멧',     gear: '🧢🧱🛡️',     baseIdx: 0, aura: '', desc: '네모난 멋쟁이 모자를 썼어요!' },
+    { lv: 4,  name: '레고 파워 망치', gear: '🧱🔨🧢',     baseIdx: 0, aura: '', desc: '무엇이든 뚝딱 만드는 망치!' },
+    { lv: 5,  name: '블록 하우스',   gear: '🏠🧱🔨',     baseIdx: 1, aura: '', desc: '아늑한 2층 블록 집을 지었어요!' },
+    { lv: 6,  name: '블록 제트 망토', gear: '🦸🧱🔨',     baseIdx: 1, aura: '', desc: '블록 날개로 폴짝 날아올라요!' },
+    { lv: 7,  name: '큐브 펫 합류',   gear: '🦸🧱🔨🐱',   baseIdx: 1, aura: '', desc: '네모난 고양이 펫이 따라다녀요!' },
+    { lv: 8,  name: '네온 스파크',   gear: '🦸🧱⚡🐱',   baseIdx: 1, aura: '0 0 12px rgba(250,204,21,0.9)', desc: '반짝이는 네온 블록 빛이 나요!' },
+    { lv: 9,  name: '블록 시티 완공', gear: '🏗️🧱⚡🐱',   baseIdx: 2, aura: '0 0 14px rgba(56,189,248,0.95)', desc: '거대한 블록 타워 도시 완성!' },
+    { lv: 10, name: '골드 블록 킹',   gear: '👑🧱⚔️🐱✨', baseIdx: 2, aura: '0 0 18px rgba(251,191,36,1)', desc: '황금 블록 왕관을 쓴 킹!' },
+    { lv: 15, name: '용암 블록 아머', gear: '👑🧱🔥🐱✨', baseIdx: 2, aura: '0 0 20px rgba(249,115,22,1)', desc: '뜨거운 용암 블록 갑옷 장착!' },
+    { lv: 20, name: '블록 드래곤',   gear: '👑🧱🔥🐉✨', baseIdx: 3, aura: '0 0 22px rgba(168,85,247,0.95)', desc: '거대한 블록 드래곤 소환!' },
+    { lv: 30, name: '다이아 블록 킹', gear: '💎👑🧱🐉✨', baseIdx: 3, aura: '0 0 24px rgba(56,189,248,1)', desc: '최고급 다이아 블록 월드!' },
+    { lv: 50, name: '무지개 빌더',   gear: '🌈👑🧱🐉✨', baseIdx: 3, aura: '0 0 26px rgba(244,114,182,1)', desc: '무지개 빛 블록 마스터 빌더!' },
+    { lv: 75, name: '우주 블록 창조', gear: '🌌👑🧱🐉⚡', baseIdx: 3, aura: '0 0 28px rgba(129,140,248,1)', desc: '별빛 블록으로 우주를 만들어요!' },
+    { lv: 100,name: '전설의 만렙 빌더', gear: '🏆👑🧱🐉🌟', baseIdx: 3, aura: '0 0 32px rgba(250,204,21,1)', desc: '100레벨 달성! 블록 월드의 신!' }
+  ],
+  space: [
+    { lv: 1,  name: '우주 견습생',   gear: '🧑‍🚀',         baseIdx: 0, aura: '', desc: '작은 인공위성에서 우주 모험 시작!' },
+    { lv: 2,  name: '에너지 쉴드',   gear: '🛡️🧑‍🚀',       baseIdx: 0, aura: '', desc: '운석을 막아주는 에너지 방패!' },
+    { lv: 3,  name: '우주 헬멧 장착', gear: '🛸🧑‍🚀🛡️',     baseIdx: 0, aura: '', desc: '멋진 우주비행사 헬멧 착용!' },
+    { lv: 4,  name: '레이저 툴 강화', gear: '🧑‍🚀🔧⚡',     baseIdx: 0, aura: '', desc: '최첨단 우주 공구로 업그레이드!' },
+    { lv: 5,  name: '달 기지 건설',   gear: '🛸🧑‍🚀🌙',     baseIdx: 1, aura: '', desc: '반짝이는 달 표면 기지가 생겼어요!' },
+    { lv: 6,  name: '제트팩 비행',   gear: '🦸🧑‍🚀🚀',     baseIdx: 1, aura: '', desc: '무중력 우주 공간을 슝 날아다녀요!' },
+    { lv: 7,  name: '외계인 펫 합류', gear: '🧑‍🚀🚀👾',     baseIdx: 1, aura: '', desc: '귀여운 꼬마 외계인 친구 합류!' },
+    { lv: 8,  name: '플라즈마 부스터', gear: '🧑‍🚀⚡👾',     baseIdx: 1, aura: '0 0 12px rgba(56,189,248,0.9)', desc: '푸른 플라즈마 빛이 반짝여요!' },
+    { lv: 9,  name: '로켓 사령선',   gear: '🚀🧑‍🚀⚡👾',   baseIdx: 2, aura: '0 0 14px rgba(56,189,248,0.95)', desc: '초대형 은하 로켓 사령선 완공!' },
+    { lv: 10, name: '은하 함장 임명', gear: '👑🧑‍🚀🚀👾✨', baseIdx: 2, aura: '0 0 18px rgba(251,191,36,1)', desc: '우주 탐험대 함장이 되었어요!' },
+    { lv: 15, name: '태양 불꽃 추진', gear: '👑🧑‍🚀🔥👾✨', baseIdx: 2, aura: '0 0 20px rgba(249,115,22,1)', desc: '태양 에너지를 품은 초고속 엔진!' },
+    { lv: 20, name: '스타 드래곤',   gear: '👑🧑‍🚀🔥🐉✨', baseIdx: 3, aura: '0 0 22px rgba(168,85,247,0.95)', desc: '별빛을 달리는 우주 드래곤 합류!' },
+    { lv: 30, name: '스타 다이아 함대', gear: '💎👑🧑‍🚀🐉✨', baseIdx: 3, aura: '0 0 24px rgba(56,189,248,1)', desc: '찬란한 다이아몬드 은하 함대!' },
+    { lv: 50, name: '오로라 마스터', gear: '🌈👑🧑‍🚀🐉✨', baseIdx: 3, aura: '0 0 26px rgba(244,114,182,1)', desc: '영롱한 우주 오로라를 품었어요!' },
+    { lv: 75, name: '블랙홀 정복자', gear: '🌌👑🧑‍🚀🐉⚡', baseIdx: 3, aura: '0 0 28px rgba(129,140,248,1)', desc: '은하계 끝까지 누비는 대영웅!' },
+    { lv: 100,name: '전설의 은하 황제', gear: '🏆👑🧑‍🚀🐉🌟', baseIdx: 3, aura: '0 0 32px rgba(250,204,21,1)', desc: '100레벨 달성! 우주를 다스리는 황제!' }
+  ]
+};
 
-function getEvoForLv(lv) {
-  let cur = EVO_STEPS[0];
-  for (const s of EVO_STEPS) {
+function getEvoSteps(theme) {
+  return EVO_THEMES[theme || state.theme] || EVO_THEMES.medieval;
+}
+
+function getEvoForLv(lv, theme) {
+  const list = getEvoSteps(theme);
+  let cur = list[0];
+  for (const s of list) {
     if (lv >= s.lv) cur = s;
   }
   return cur;
@@ -2805,9 +2866,13 @@ function getEvoForLv(lv) {
 function openEvoModal() {
   const total = state.stats.solved || 0;
   const lvInfo = calcSubjLv(total);
+  const list = getEvoSteps(state.theme);
+  const themeNames = { medieval: '🏰 중세 왕국', army: '🪖 특수부대', roblox: '🧱 블록 월드', space: '🚀 우주 기지' };
+  const titleEl = document.querySelector('#evoModal .section-title');
+  if (titleEl) titleEl.textContent = `📜 ${themeNames[state.theme] || '🏰 중세 왕국'} 진화 도감`;
   const box = document.getElementById('evoList');
   if (box) {
-    box.innerHTML = EVO_STEPS.map(s => {
+    box.innerHTML = list.map(s => {
       const unlocked = lvInfo.lv >= s.lv;
       return `<div style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; border:2px solid ${unlocked ? '#93C5FD' : 'var(--border)'}; background:${unlocked ? '#EFF6FF' : 'var(--card)'}; opacity:${unlocked ? '1' : '0.78'};">
         <div style="font-size:22px; min-width:74px; text-align:center; background:#fff; border-radius:10px; padding:6px 4px; border:1px solid #E2E8F0;">${s.gear}</div>
@@ -2828,6 +2893,95 @@ function closeEvoModal() {
   document.getElementById('evoModal').classList.remove('open');
 }
 
+function drawVillageBG(theme, baseIdx) {
+  const skyColors = {
+    medieval: ['#7DD3FC', '#E0F2FE', '#22C55E', '#15803D'],
+    army:     ['#94A3B8', '#CBD5E1', '#65A30D', '#3F6212'],
+    roblox:   ['#38BDF8', '#BAE6FD', '#4ADE80', '#16A34A'],
+    space:    ['#0F172A', '#1E1B4B', '#475569', '#334155']
+  };
+  const [sky1, sky2, g1, g2] = skyColors[theme] || skyColors.medieval;
+  let props = '';
+  if (theme === 'medieval') {
+    props = baseIdx === 0
+      ? `<polygon points="88,78 104,48 120,78" fill="#F97316"/><rect x="14" y="64" width="12" height="14" rx="2" fill="#92400E"/><circle cx="20" cy="58" r="10" fill="#16A34A"/>`
+      : baseIdx === 1
+      ? `<rect x="82" y="42" width="40" height="36" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/><polygon points="80,42 102,26 124,42" fill="#EF4444"/><rect x="97" y="58" width="10" height="20" rx="4" fill="#78350F"/>`
+      : `<rect x="74" y="34" width="54" height="44" fill="#E2E8F0" stroke="#64748B" stroke-width="2"/><rect x="70" y="24" width="14" height="54" fill="#CBD5E1"/><rect x="118" y="24" width="14" height="54" fill="#CBD5E1"/><polygon points="68,24 77,10 86,24" fill="#EF4444"/><polygon points="116,24 125,10 134,24" fill="#EF4444"/><polygon points="90,34 101,16 112,34" fill="#3B82F6"/><rect x="94" y="56" width="14" height="22" rx="6" fill="#78350F"/>`;
+  } else if (theme === 'army') {
+    props = baseIdx === 0
+      ? `<polygon points="86,78 104,50 122,78" fill="#4D7C0F"/><line x1="104" y1="50" x2="104" y2="34" stroke="#334155" stroke-width="2"/><polygon points="104,34 118,39 104,44" fill="#EF4444"/>`
+      : baseIdx === 1
+      ? `<rect x="80" y="46" width="44" height="32" fill="#64748B" rx="3"/><rect x="86" y="52" width="12" height="10" fill="#0F172A"/><rect x="104" y="52" width="12" height="10" fill="#0F172A"/><rect x="74" y="68" width="56" height="10" fill="#FACC15"/>`
+      : `<rect x="74" y="36" width="54" height="42" fill="#475569" rx="4"/><rect x="80" y="26" width="42" height="12" fill="#334155"/><circle cx="101" cy="56" r="10" fill="#FACC15"/><text x="101" y="60" text-anchor="middle" font-size="11" font-weight="900" fill="#0F172A">★</text>`;
+  } else if (theme === 'roblox') {
+    props = baseIdx === 0
+      ? `<rect x="88" y="56" width="18" height="22" fill="#EF4444" stroke="#B91C1C" stroke-width="2"/><rect x="106" y="62" width="16" height="16" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>`
+      : baseIdx === 1
+      ? `<rect x="82" y="42" width="38" height="36" fill="#3B82F6" stroke="#1D4ED8" stroke-width="2"/><rect x="88" y="48" width="10" height="10" fill="#FEF08A"/><rect x="104" y="48" width="10" height="10" fill="#FEF08A"/><rect x="94" y="62" width="12" height="16" fill="#92400E"/>`
+      : `<rect x="76" y="26" width="22" height="52" fill="#EF4444" stroke="#991B1B" stroke-width="2"/><rect x="98" y="36" width="28" height="42" fill="#FACC15" stroke="#A16207" stroke-width="2"/><rect x="82" y="34" width="10" height="10" fill="#FFF"/><rect x="104" y="44" width="14" height="12" fill="#FFF"/>`;
+  } else {
+    props = `<circle cx="24" cy="20" r="2" fill="#FFF"/><circle cx="52" cy="14" r="1.5" fill="#FDE047"/><circle cx="116" cy="18" r="8" fill="#FDE047" opacity="0.85"/>` +
+      (baseIdx === 0 ? `<circle cx="102" cy="60" r="14" fill="#94A3B8"/><ellipse cx="102" cy="60" rx="22" ry="5" fill="none" stroke="#38BDF8" stroke-width="2"/>`
+      : `<polygon points="102,20 114,52 90,52" fill="#F8FAFC" stroke="#38BDF8" stroke-width="2"/><rect x="94" y="52" width="16" height="22" fill="#CBD5E1"/><polygon points="94,74 102,86 110,74" fill="#F97316"/>`);
+  }
+  return `<svg viewBox="0 0 136 110" width="100%" height="100%" preserveAspectRatio="none" style="position:absolute; inset:0; pointer-events:none;">
+    <defs><linearGradient id="vsky_${theme}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${sky1}"/><stop offset="100%" stop-color="${sky2}"/></linearGradient></defs>
+    <rect width="136" height="110" fill="url(#vsky_${theme})"/>
+    <ellipse cx="68" cy="108" rx="90" ry="34" fill="${g1}"/>
+    <rect x="0" y="84" width="136" height="26" fill="${g2}" opacity="0.5"/>
+    ${props}
+  </svg>`;
+}
+
+function drawSDHero(theme, lv) {
+  const palette = {
+    medieval: { suit: '#3B82F6', trim: '#FACC15', hat: '#94A3B8', skin: '#FED7AA' },
+    army:     { suit: '#4D7C0F', trim: '#365314', hat: '#3F6212', skin: '#FED7AA' },
+    roblox:   { suit: '#EF4444', trim: '#2563EB', hat: '#FACC15', skin: '#FDE047' },
+    space:    { suit: '#F8FAFC', trim: '#38BDF8', hat: '#E0F2FE', skin: '#FED7AA' }
+  };
+  const c = palette[theme] || palette.medieval;
+  const isBox = theme === 'roblox';
+  const crown = lv >= 10 ? `<polygon points="22,8 26,2 30,8 34,2 38,8 38,12 22,12" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>` : '';
+  const cape = lv >= 6 ? `<path d="M16 40 L10 64 L50 64 L44 40 Z" fill="#EF4444" opacity="0.88"/>` : '';
+  const shield = lv >= 2 ? `<path d="M6 42 L16 42 L16 54 Q11 60 6 54 Z" fill="#FACC15" stroke="#B45309" stroke-width="1.5"/>` : '';
+  const pet = lv >= 7 ? `<g transform="translate(45,52)"><circle cx="8" cy="8" r="7" fill="#F59E0B"/><circle cx="6" cy="7" r="1.3" fill="#0F172A"/><circle cx="10" cy="7" r="1.3" fill="#0F172A"/><polygon points="2,3 5,1 6,5" fill="#B45309"/><polygon points="14,3 11,1 10,5" fill="#B45309"/></g>` : '';
+  const head = isBox
+    ? `<rect x="16" y="10" width="28" height="24" rx="5" fill="${c.skin}" stroke="#1E293B" stroke-width="2"/>`
+    : `<circle cx="30" cy="22" r="14" fill="${c.skin}" stroke="#1E293B" stroke-width="2"/>`;
+  const helmet = theme === 'space'
+    ? `<circle cx="30" cy="22" r="16" fill="none" stroke="#38BDF8" stroke-width="2.5"/>`
+    : theme === 'army'
+    ? `<path d="M15 18 Q30 6 45 18 Z" fill="${c.hat}" stroke="#1E293B" stroke-width="1.5"/>`
+    : theme === 'medieval' && lv >= 3
+    ? `<path d="M16 17 Q30 5 44 17 Z" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>`
+    : '';
+  return `<svg viewBox="0 0 64 70" width="56" height="62" style="overflow:visible;">
+    ${cape}
+    <!-- legs -->
+    <rect x="21" y="54" width="7" height="12" rx="3" fill="#1E293B"/>
+    <rect x="32" y="54" width="7" height="12" rx="3" fill="#1E293B"/>
+    <!-- body (2~3등신 SD 비율) -->
+    <rect x="18" y="34" width="24" height="22" rx="${isBox?3:8}" fill="${c.suit}" stroke="#1E293B" stroke-width="2"/>
+    <rect x="18" y="42" width="24" height="5" fill="${c.trim}"/>
+    <!-- arms -->
+    <rect x="11" y="36" width="7" height="15" rx="3.5" fill="${c.skin}" stroke="#1E293B" stroke-width="1.6"/>
+    <rect x="42" y="36" width="7" height="15" rx="3.5" fill="${c.skin}" stroke="#1E293B" stroke-width="1.6"/>
+    ${shield}
+    ${head}
+    ${helmet}
+    ${crown}
+    <!-- cute face -->
+    <circle cx="25" cy="22" r="2.2" fill="#0F172A"/>
+    <circle cx="35" cy="22" r="2.2" fill="#0F172A"/>
+    <circle cx="21" cy="25" r="2.2" fill="#FB7185" opacity="0.6"/>
+    <circle cx="39" cy="25" r="2.2" fill="#FB7185" opacity="0.6"/>
+    <path d="M26 27 Q30 30 34 27" stroke="#0F172A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    ${pet}
+  </svg>`;
+}
+
 function renderKingdomStage() {
   const card = document.getElementById('heroCard');
   if (!card) return;
@@ -2837,18 +2991,31 @@ function renderKingdomStage() {
   });
   const total = state.stats.solved || 0;
   const lvInfo = calcSubjLv(total);
-  const evo = getEvoForLv(lvInfo.lv);
+  const evo = getEvoForLv(lvInfo.lv, state.theme);
 
   const themes = {
-    medieval: { bases: ['⛺','🏯','🏰','👑🏰'], titles: ['수습 기사','돌성 요새','중세 성주','황금 대왕국'], hello: `${currentUser}의 중세 왕국을 세우자!` },
-    army:     { bases: ['⛺','🚧','🪖🚜','🚁🎖️'], titles: ['훈련병 기지','전술 초소','탱크 사령부','무적 특수부대'], hello: `특수부대 ${currentUser} 출동 준비 완료!` },
-    roblox:   { bases: ['🧱','🏠','🏗️🧱','🏆🧱'], titles: ['블록 오두막','레고 타워','블록 시티','전설 블록 월드'], hello: `${currentUser}의 블록을 쌓아 올리자!` },
-    space:    { bases: ['🛰️','🛸','🚀','🌌👑'], titles: ['우주 정거장','달 기지','로켓 사령선','은하계 정복자'], hello: `우주 탐험대 ${currentUser} 발사 준비!` }
+    medieval: { hello: `${currentUser}의 중세 왕국을 세우자!` },
+    army:     { hello: `특수부대 ${currentUser} 출동 준비 완료!` },
+    roblox:   { hello: `${currentUser}의 블록을 쌓아 올리자!` },
+    space:    { hello: `우주 탐험대 ${currentUser} 발사 준비!` }
   };
   const cfg = themes[state.theme] || themes.medieval;
+  const scene = document.getElementById('rpgScene');
+  if (scene) {
+    let bg = document.getElementById('rpgSvgBg');
+    if (!bg) {
+      bg = document.createElement('div');
+      bg.id = 'rpgSvgBg';
+      bg.style.cssText = 'position:absolute; inset:0; z-index:0; pointer-events:none;';
+      scene.prepend(bg);
+    }
+    bg.innerHTML = drawVillageBG(state.theme, evo.baseIdx);
+  }
+  const baseEl = document.getElementById('rpgBaseIcon');
+  if (baseEl) baseEl.style.display = 'none';
   const heroEl = document.getElementById('rpgHeroIcon');
-  document.getElementById('rpgBaseIcon').textContent = cfg.bases[evo.baseIdx];
-  heroEl.textContent = evo.gear;
+  heroEl.innerHTML = drawSDHero(state.theme, lvInfo.lv);
+  heroEl.style.bottom = '14px';
   heroEl.style.filter = evo.aura ? `drop-shadow(${evo.aura})` : '';
   document.getElementById('rpgCastleLv').textContent = `Lv.${lvInfo.lv} · ${evo.name}`;
   document.getElementById('heroHello').textContent = cfg.hello;
