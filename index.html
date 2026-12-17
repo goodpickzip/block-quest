@@ -2965,8 +2965,7 @@ document.getElementById('bgmToggle').onclick = () => {
 // 40 Welcome Variations
 (function initWelcomeText() {
   const hr = new Date().getHours();
-  const timeGreet = hr < 11 ? '상쾌한 아침이야, 대은아! ☀️' : (hr < 17 ? '신나는 오후야, 대은아! 🌤️' : '멋진 저녁이야, 대은아! 🌙');
-  const openings = [
+  const timeGreet = hr < 11 ? '상쾌한 아침이야! ☀️' : (hr < 17 ? '신나는 오후야! 🌤️' : '멋진 저녁이야! 🌙');
   const uName = currentUser || '친구';
   const openings = [
     timeGreet, `안녕, ${uName}! 반가워! 👋`, `오늘의 모험가 ${uName} 등장! 🚀`,
