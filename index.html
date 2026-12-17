@@ -698,12 +698,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 84px;
-    height: 54px;
+    min-width: 72px;
+    height: 44px;
     border: 3px solid var(--blue);
-    background: #EFF6FF;
+    background: var(--blue-soft);
     border-radius: 14px;
-    font-size: 30px;
+    font-size: 26px;
     font-weight: 800;
     color: var(--blue-dark);
     padding: 0 12px;
@@ -712,26 +712,25 @@
   .keypad {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    max-width: 320px;
-    margin: 6px auto 0;
+    gap: 6px;
+    max-width: 280px;
+    margin: 4px auto 0;
   }
 
   .key-btn {
-    background: #F8FAFC;
-    border: 2px solid #CBD5E1;
-    border-radius: 14px;
-    padding: 13px 0;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 0;
     font-family: var(--font-title);
-    font-size: 22px;
-    color: #0F172A;
+    font-size: 19px;
+    color: var(--text);
     cursor: pointer;
-    box-shadow: 0 4px 0 #94A3B8;
+    box-shadow: 0 3px 0 var(--border);
   }
-
-  .key-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #94A3B8; }
-  .key-btn.del { background: #FEF2F2; border-color: #FECACA; color: #DC2626; box-shadow: 0 4px 0 #FCA5A5; font-size: 16px; }
-  .key-btn.ok { background: var(--blue); border-color: var(--blue-dark); color: #FFF; box-shadow: 0 4px 0 #1E40AF; font-size: 18px; }
+  .key-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
+  .key-btn.del { background: var(--red-soft); border-color: #FECACA; color: #DC2626; box-shadow: 0 3px 0 #FCA5A5; font-size: 14px; }
+  .key-btn.ok { background: var(--blue); border-color: var(--blue-dark); color: #FFF; box-shadow: 0 3px 0 var(--blue-dark); font-size: 16px; }
 
   /* Syllable Builder */
   .builder-slots {
@@ -1625,7 +1624,7 @@ function buildQuestions(subj, stage) {
           tag: '수학 · 수 세기',
           type: 'keypad',
           prompt: `사과가 모두 몇 개일까요?`,
-          visual: `<div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; max-width:240px;">${icons}</div>`,
+          visual: `<div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; max-width:240px;">${icons}</div><div class="answer-box" id="keypadAns">?</div>`,
           answer: String(n)
         });
       } else if (stage >= 3 && i % 4 === 2) {
