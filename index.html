@@ -1269,6 +1269,7 @@
       <div style="display:flex; align-items:center; gap:5px;">
         <button class="icon-btn" id="bgmToggle" title="배경음악 음량 (0~3단계)" style="width:auto; padding:0 8px; font-size:13px;">🎵1</button>
         <button class="icon-btn" id="soundToggle" title="효과음·목소리 음량 (0~3단계)" style="width:auto; padding:0 8px; font-size:13px;">🔉2</button>
+        <button class="icon-btn" id="voiceToggle" onclick="cycleVoice()" title="선생님 목소리 바꾸기" style="width:auto; padding:0 8px; font-size:12.5px;">🎙️밝음</button>
       </div>
     </div>
   </header>
@@ -1995,6 +1996,14 @@ function startBgm() {
 }
 function stopBgm() {
   stopBgmTimersOnly();
+}
+
+function cycleVoice() {
+  const order = ['podcaster4', 'default', 'assistant5'];
+  const cur = state.voice || 'podcaster4';
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  setVoice(next);
+  renderHome();
 }
 
 function setVoice(v) {
@@ -3214,6 +3223,9 @@ function renderHome() {
   const bgmIcons = ['🔕', '🎵1', '🎵2', '🎵3'];
   document.getElementById('soundToggle').textContent = sfxIcons[state.sfxLv ?? 2];
   document.getElementById('bgmToggle').textContent = bgmIcons[state.bgmLv ?? 1];
+  const vNames = { podcaster4: '🎙️밝음', default: '🎙️기본', assistant5: '🎙️남성' };
+  const vt = document.getElementById('voiceToggle');
+  if (vt) vt.textContent = vNames[state.voice || 'podcaster4'] || '🎙️밝음';
 
   document.querySelectorAll('.stage-btn:not(.mid-btn)').forEach(b => {
     b.classList.toggle('active', Number(b.dataset.stage) === state.stage);
