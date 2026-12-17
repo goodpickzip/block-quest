@@ -1307,8 +1307,17 @@
       </div>
     </section>
 
-    <div class="section-head">
+    <div class="section-head" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
       <div class="section-title">🎯 단계 고르기</div>
+      <div style="display:flex; gap:6px; background:var(--card); border:1.5px solid var(--border); padding:3px; border-radius:999px;">
+        <button id="trackKidsBtn" onclick="setTrack('kids')" style="border:none; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:800; cursor:pointer; background:var(--blue); color:#fff;">🐣 기초 (1~9단계)</button>
+        <button id="trackMidBtn" onclick="setTrack('mid')" style="border:none; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:800; cursor:pointer; background:transparent; color:var(--muted);">📘 중등 (중1·2·3)</button>
+      </div>
+    </div>
+    <div id="midGradeStrip" style="display:none; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px;">
+      <button class="stage-btn mid-btn" data-mid="1" onclick="setMidGrade(1)"><div class="stage-lv">중1 과정</div><div class="stage-sub">품사·방정식·기초문법</div></button>
+      <button class="stage-btn mid-btn" data-mid="2" onclick="setMidGrade(2)"><div class="stage-lv">중2 과정</div><div class="stage-sub">성분·일차함수·현재완료</div></button>
+      <button class="stage-btn mid-btn" data-mid="3" onclick="setMidGrade(3)"><div class="stage-lv">중3 과정</div><div class="stage-sub">짜임·이차함수·관계대명사</div></button>
     </div>
     <div class="stage-strip" id="stageStrip">
       <button class="stage-btn" data-stage="1">
@@ -1742,7 +1751,9 @@ function buildStateForUser() {
     bgmLv: lsGet('daeeun_bgm_lv', 1),
     voice: lsGet('daeeun_voice', 'podcaster4'),
     dark: lsGet('daeeun_dark', false),
-    theme: lsGet('daeeun_theme', 'medieval')
+    theme: lsGet('daeeun_theme', 'medieval'),
+    track: lsGet('daeeun_track', 'kids'),
+    midGrade: Number(lsGet('daeeun_mid_grade', 1)) || 1
   };
   if (s.todayDate !== TODAY_KEY) {
     s.todayDate = TODAY_KEY;
@@ -2127,7 +2138,144 @@ function pickUnique(pool, keyFn, subjStageKey, countNeeded) {
   return [...fresh, ...fallback].slice(0, countNeeded);
 }
 
+const MID_BANK = {
+  1: {
+    ko: [
+      { tag:'중1 국어 · 품사', q:'다음 중 <형용사>에 해당하는 단어는?', c:['달리다','예쁘다','학생','매우'], a:'예쁘다', ex:'‘예쁘다’는 성질이나 상태를 나타내는 형용사입니다. ‘달리다’는 동사, ‘학생’은 명사, ‘매우’는 부사예요.' },
+      { tag:'중1 국어 · 비유', q:'"내 마음은 호수요"에 쓰인 표현 방법은?', c:['직유법','은유법','과장법','반어법'], a:'은유법', ex:'‘A는 B이다’ 형태로 빗대는 표현은 은유법입니다.' },
+      { tag:'중1 국어 · 맞춤법', q:'다음 중 맞춤법이 올바른 문장은?', c:['금새 비가 그쳤다.','오랜만에 친구를 만났다.','문제가 쉽지가 않타.','일찍 일어났는데도 피곤헤.'], a:'오랜만에 친구를 만났다.', ex:'‘금세’, ‘오랜만에’가 올바른 표기입니다.' },
+      { tag:'중1 국어 · 어휘', q:'"겉과 속이 다르다"를 뜻하는 사자성어는?', c:['표리부동','동문서답','일석이조','유비무환'], a:'표리부동', ex:'표리부동(表裏不同)은 겉과 속이 다르다는 뜻입니다.' },
+      { tag:'중1 국어 · 품사', q:'다음 중 <부사>가 쓰인 문장은?', c:['새 신발을 샀다.','하늘이 아주 파랗다.','철수가 밥을 먹는다.','저 산이 높다.'], a:'하늘이 아주 파랗다.', ex:'‘아주’는 뒤에 오는 형용사 ‘파랗다’를 꾸며 주는 부사입니다.' },
+      { tag:'중1 국어 · 상징', q:'‘비둘기’가 평화를 나타내는 것처럼 구체적 사물로 추상적 의미를 드러내는 기법은?', c:['상징','의성어','역설','대구법'], a:'상징', ex:'원관념을 숨기고 보조관념만으로 추상적 의미를 드러내는 것은 상징입니다.' },
+      { tag:'중1 국어 · 맞춤법', q:'빈칸에 알맞은 말은? "문제를 ( ) 풀어 보았다."', c:['어떻해','어떡해','어떻게','어떻개'], a:'어떻게', ex:'용언을 꾸미는 부사 자리는 ‘어떻게’가 맞습니다.' },
+      { tag:'중1 국어 · 어휘', q:'"하나를 들으면 열을 안다"를 뜻하는 사자성어는?', c:['문일지십','고진감래','새옹지마','청출어람'], a:'문일지십', ex:'문일지십(聞一知十)은 하나를 들으면 열을 안다는 뜻입니다.' },
+      { tag:'중1 국어 · 문학', q:'사람이 아닌 사물을 사람처럼 표현하는 방법은?', c:['의인법','직유법','설의법','영탄법'], a:'의인법', ex:'무생물이나 동식물을 사람처럼 표현하면 의인법입니다.' },
+      { tag:'중1 국어 · 읽기', q:'글의 중심 내용을 파악할 때 가장 먼저 확인할 것은?', c:['글쓴이 이름','문단별 중심 문장','글자 크기','배경 그림'], a:'문단별 중심 문장', ex:'문단마다 핵심이 담긴 중심 문장을 찾으면 글의 주제를 쉽게 파악할 수 있습니다.' }
+    ],
+    en: [
+      { tag:'중1 영어 · be동사', q:'"My brother and I ( ) middle school students."', c:['am','is','are','be'], a:'are', ex:'주어가 복수(우리)이므로 are를 씁니다.' },
+      { tag:'중1 영어 · 일반동사', q:'"She ( ) English every morning."', c:['study','studies','studying','studied'], a:'studies', ex:'3인칭 단수 현재형이므로 studies가 맞습니다.' },
+      { tag:'중1 영어 · 현재진행형', q:'"They are ( ) soccer now."', c:['play','plays','playing','played'], a:'playing', ex:'현재진행형은 be동사 + 동사원형-ing입니다.' },
+      { tag:'중1 영어 · 조동사', q:'"You ( ) cross the street when the light is red."', c:['must','can','must not','will'], a:'must not', ex:'금지를 뜻하는 must not이 알맞습니다.' },
+      { tag:'중1 영어 · 어휘', q:'‘유명한’이라는 뜻을 가진 단어는?', c:['famous','nervous','dangerous','curious'], a:'famous', ex:'famous(유명한), nervous(긴장한), dangerous(위험한).' },
+      { tag:'중1 영어 · 의문문', q:'"( ) you like spicy food?"', c:['Are','Do','Does','Is'], a:'Do', ex:'일반동사 의문문(주어 you)은 Do로 시작합니다.' },
+      { tag:'중1 영어 · 전치사', q:'"Our school starts ( ) 8:30 a.m."', c:['in','on','at','for'], a:'at', ex:'정확한 시각 앞에는 전치사 at을 씁니다.' },
+      { tag:'중1 영어 · 대명사', q:'"This book is ( )." (나의 것)', c:['I','my','me','mine'], a:'mine', ex:'소유대명사 ‘나의 것’은 mine입니다.' },
+      { tag:'중1 영어 · 어휘', q:'"I always ( ) my homework before dinner." (끝내다)', c:['finish','borrow','invite','forget'], a:'finish', ex:'finish(끝내다), borrow(빌리다).' },
+      { tag:'중1 영어 · 과거형', q:'동사의 과거형이 <잘못> 짝지어진 것은?', c:['go - went','see - saw','buy - buyed','make - made'], a:'buy - buyed', ex:'buy의 과거형은 bought입니다.' }
+    ]
+  },
+  2: {
+    ko: [
+      { tag:'중2 국어 · 문장 성분', q:'"철수가 새 자전거를 샀다."에서 ‘새’의 문장 성분은?', c:['주어','관형어','부사어','목적어'], a:'관형어', ex:'체언(‘자전거’)을 꾸며 주므로 관형어입니다.' },
+      { tag:'중2 국어 · 문장 성분', q:'"물이 얼음이 되었다."에서 ‘얼음이’의 문장 성분은?', c:['주어','목적어','보어','서술어'], a:'보어', ex:'‘되다/아니다’ 앞에서 보충하는 말은 보어입니다.' },
+      { tag:'중2 국어 · 설명 방법', q:'비슷한 점과 다른 점을 중심으로 나누어 설명하는 방법은?', c:['비교와 대조','인용','예시','정의'], a:'비교와 대조', ex:'공통점은 비교, 차이점은 대조입니다.' },
+      { tag:'중2 국어 · 음운', q:'말의 뜻을 구별해 주는 소리의 가장 작은 단위는?', c:['음절','음운','어절','형태소'], a:'음운', ex:'‘물’과 ‘불’을 가르는 ㅁ, ㅂ 같은 최소 단위가 음운입니다.' },
+      { tag:'중2 국어 · 관용표현', q:'"발이 넓다"의 뜻으로 알맞은 것은?', c:['걸음이 빠르다','아는 사람이 많다','신발이 크다','여행을 자주 간다'], a:'아는 사람이 많다', ex:'교제 범위가 넓어 아는 사람이 많다는 관용구입니다.' },
+      { tag:'중2 국어 · 맞춤법', q:'다음 중 올바른 표기는?', c:['역활을 다하다','역할을 다하다','설겆이를 하다','금새 끝나다'], a:'역할을 다하다', ex:'‘역할’, ‘설거지’, ‘금세’가 맞습니다.' },
+      { tag:'중2 국어 · 담화', q:'상대방 말을 요약해 핵심을 확인하는 듣기 전략은?', c:['요약하며 듣기','끼어들기','반박하기','화제 바꾸기'], a:'요약하며 듣기', ex:'핵심을 요약해 되물으면 오해를 줄일 수 있습니다.' },
+      { tag:'중2 국어 · 품사', q:'다음 중 의존 명사가 쓰인 문장은?', c:['나는 사과를 먹었다.','할 수 있는 만큼만 해.','하늘이 정말 높다.','친구가 학교에 갔다.'], a:'할 수 있는 만큼만 해.', ex:'‘수’는 꾸미는 말 없이는 혼자 못 쓰는 의존 명사입니다.' },
+      { tag:'중2 국어 · 논설문', q:'논설문의 3단 구성 순서는?', c:['서론-본론-결론','발단-전개-절정','처음-가운데-끝','기-승-전-결'], a:'서론-본론-결론', ex:'논설문은 서론-본론-결론 구성입니다.' },
+      { tag:'중2 국어 · 어휘', q:'"서로 앞다투어 경쟁함"을 뜻하는 한자성어는?', c:['각축전','오리무중','백발백중','일사천리'], a:'각축전', ex:'서로 이기려 겨루는 싸움을 각축전이라고 합니다.' }
+    ],
+    en: [
+      { tag:'중2 영어 · 현재완료', q:'"I ( ) in Seoul since 2020."', c:['live','lived','have lived','am living'], a:'have lived', ex:'과거부터 지금까지 계속됨을 나타내므로 현재완료 have lived입니다.' },
+      { tag:'중2 영어 · to부정사', q:'"I went to the library ( ) some books."', c:['borrow','to borrow','borrowing','borrowed'], a:'to borrow', ex:'목적(~하기 위해)의 to부정사 부사적 용법입니다.' },
+      { tag:'중2 영어 · 동명사', q:'"She enjoys ( ) music."', c:['listen','to listen','listening to','listened'], a:'listening to', ex:'enjoy는 목적어로 동명사(-ing)를 취합니다.' },
+      { tag:'중2 영어 · 비교급', q:'"Health is ( ) important than money."', c:['more','most','very','much'], a:'more', ex:'긴 형용사의 비교급은 앞에 more를 붙입니다.' },
+      { tag:'중2 영어 · 접속사', q:'"( ) it rained heavily, we stayed at home."', c:['Although','Because','Unless','While'], a:'Because', ex:'이유의 접속사 Because가 알맞습니다.' },
+      { tag:'중2 영어 · 어휘', q:'‘환경을 보호하다’: "( ) the environment"', c:['protect','pollute','waste','destroy'], a:'protect', ex:'protect(보호하다), pollute(오염시키다).' },
+      { tag:'중2 영어 · 사역동사', q:'"Mom made me ( ) my room."', c:['clean','to clean','cleaning','cleaned'], a:'clean', ex:'사역동사 make 뒤 목적격 보어는 동사원형입니다.' },
+      { tag:'중2 영어 · 수여동사', q:'"He gave me a gift."의 3형식 전환은?', c:['He gave a gift to me.','He gave a gift for me.','He gave me to a gift.','He gave for me a gift.'], a:'He gave a gift to me.', ex:'give는 전치사 to를 씁니다.' },
+      { tag:'중2 영어 · 최상급', q:'"Mount Everest is ( ) mountain in the world."', c:['high','higher','the highest','most high'], a:'the highest', ex:'최상급 앞에는 정관사 the를 붙입니다.' },
+      { tag:'중2 영어 · 어휘', q:'‘성공하다’라는 뜻의 동사는?', c:['succeed','fail','quit','refuse'], a:'succeed', ex:'succeed(성공하다), fail(실패하다).' }
+    ]
+  },
+  3: {
+    ko: [
+      { tag:'중3 국어 · 문장의 짜임', q:'"비가 오는데 바람도 분다."는 어떤 이어진문장인가?', c:['대등하게 이어진 문장','종속적으로 이어진 문장','명사절을 안은 문장','관형절을 안은 문장'], a:'대등하게 이어진 문장', ex:'앞뒤 절의 의미가 대등하게 이어져 있습니다.' },
+      { tag:'중3 국어 · 안은문장', q:'"내가 어제 읽은 책이 재미있다."에서 안긴절은?', c:['관형사절','명사절','부사절','인용절'], a:'관형사절', ex:'‘내가 어제 읽은’이 명사 ‘책’을 꾸며 주는 관형사절입니다.' },
+      { tag:'중3 국어 · 소설 시점', q:'작품 밖 서술자가 인물의 속마음까지 모두 서술하는 시점은?', c:['1인칭 주인공 시점','1인칭 관찰자 시점','3인칭 관찰자 시점','전지적 작가 시점'], a:'전지적 작가 시점', ex:'작품 밖에서 인물 내면까지 모두 서술하면 전지적 작가 시점입니다.' },
+      { tag:'중3 국어 · 음운 변동', q:'‘국물’이 [궁물]로 발음되는 현상은?', c:['비음화','유음화','구개음화','된소리되기'], a:'비음화', ex:'받침 ㄱ이 비음 ㅁ을 만나 비음 ㅇ으로 바뀌는 비음화입니다.' },
+      { tag:'중3 국어 · 논증', q:'구체적인 여러 사례로부터 일반적 결론을 이끌어 내는 추론은?', c:['연역','귀납','유추','반증'], a:'귀납', ex:'개별 사례들을 모아 보편 원리를 도출하는 것이 귀납입니다.' },
+      { tag:'중3 국어 · 어휘', q:'"남의 잘못을 거울삼아 자신을 반성함"을 뜻하는 사자성어는?', c:['타산지석','아전인수','결초보은','동병상련'], a:'타산지석', ex:'타산지석(他山之石)은 남의 언행을 거울삼아 자신을 닦는다는 뜻입니다.' },
+      { tag:'중3 국어 · 문학', q:'겉으로는 모순되지만 깊은 진리를 담고 있는 표현은?', c:['역설법','반어법','풍자','우의'], a:'역설법', ex:'‘찬란한 슬픔의 봄’처럼 말 자체에 모순이 있지만 진실을 담으면 역설법입니다.' },
+      { tag:'중3 국어 · 문법', q:'다음 중 <피동 표현>이 쓰인 문장은?', c:['아이가 문을 열었다.','경찰이 도둑을 잡았다.','모기가 철수를 물었다.','철수가 모기에 물렸다.'], a:'철수가 모기에 물렸다.', ex:'주어가 다른 대상에 의해 동작을 당하는 것이 피동 표현입니다.' },
+      { tag:'중3 국어 · 매체', q:'사실과 의견을 구분하고 출처를 따져 보는 읽기 태도는?', c:['비판적 읽기','감상적 읽기','속독','낭독'], a:'비판적 읽기', ex:'정보의 신뢰성과 타당성을 따지는 것을 비판적 읽기라고 합니다.' },
+      { tag:'중3 국어 · 맞춤법', q:'다음 중 올바른 표기는?', c:['웬지 기분이 좋다.','왠지 기분이 좋다.','왠일이니?','금새 잊어버렸다.'], a:'왠지 기분이 좋다.', ex:'‘왜인지’의 준말은 ‘왠지’가 맞습니다.' }
+    ],
+    en: [
+      { tag:'중3 영어 · 관계대명사', q:'"I know the girl ( ) won the first prize."', c:['which','who','what','whom'], a:'who', ex:'사람 선행사 뒤 주격 관계대명사는 who입니다.' },
+      { tag:'중3 영어 · 선행사 포함', q:'"Tell me ( ) you want." (네가 원하는 것)', c:['that','which','what','who'], a:'what', ex:'선행사를 포함하는 관계대명사는 what입니다.' },
+      { tag:'중3 영어 · 수동태', q:'"This song ( ) by many young people."', c:['loves','is loved','is loving','loved'], a:'is loved', ex:'수동태는 ‘be동사 + p.p.’입니다.' },
+      { tag:'중3 영어 · 가정법 과거', q:'"If I ( ) a bird, I could fly to you."', c:['am','was','were','had been'], a:'were', ex:'가정법 과거에서는 be동사로 were를 씁니다.' },
+      { tag:'중3 영어 · 분사구문', q:'"( ) down the street, I met my old friend."', c:['Walk','Walked','Walking','To walk'], a:'Walking', ex:'능동 의미의 분사구문이므로 현재분사 Walking입니다.' },
+      { tag:'중3 영어 · 관계부사', q:'"This is the house ( ) I was born."', c:['which','who','where','when'], a:'where', ex:'장소 선행사 뒤 완전한 절은 관계부사 where입니다.' },
+      { tag:'중3 영어 · 지각동사', q:'"I saw him ( ) the piano."', c:['to play','played','playing','plays'], a:'playing', ex:'지각동사 뒤에는 원형 또는 현재분사가 옵니다.' },
+      { tag:'중3 영어 · 접속사', q:'"He didn’t give up ( ) it was very difficult."', c:['even though','because of','during','despite'], a:'even though', ex:'절(주어+동사)을 이끄는 양보 접속사 even though입니다.' },
+      { tag:'중3 영어 · 어휘', q:'‘~에 책임이 있다’: "be ( ) for"', c:['responsible','proud','afraid','famous'], a:'responsible', ex:'be responsible for(~에 책임이 있다).' },
+      { tag:'중3 영어 · 간접의문문', q:'"Do you know ( )?"', c:['where does he live','where he lives','where did he live','does he live where'], a:'where he lives', ex:'간접의문문 어순은 ‘의문사 + 주어 + 동사’입니다.' }
+    ]
+  }
+};
+
+function buildMiddleQuestions(subj, grade) {
+  if (subj === 'math') {
+    const qs = [];
+    for (let i = 0; i < 10; i++) {
+      if (grade === 1) {
+        if (i < 4) {
+          const x = rand(2, 9), a = rand(2, 5), b = rand(1, 9), rhs = a * x + b;
+          const w = new Set([String(x)]); while (w.size < 4) w.add(String(x + rand(-3, 4)));
+          qs.push({ tag:'중1 수학 · 일차방정식', type:'choice', prompt:`${a}x + ${b} = ${rhs} 의 해 x는?`, visual:`<div style="font-family:var(--font-title);font-size:28px;">${a}x + ${b} = ${rhs}</div>`, choices:shuffle([...w]), answer:String(x), explain:`${a}x = ${rhs - b} 이므로 x = ${x} 입니다.`, isFinalBoss: i===9 });
+        } else if (i < 7) {
+          const a = rand(-8, -2), b = rand(3, 12), ans = a + b;
+          const w = new Set([String(ans)]); while (w.size < 4) w.add(String(ans + rand(-5, 5)));
+          qs.push({ tag:'중1 수학 · 정수의 덧셈', type:'choice', prompt:`(${a}) + (+${b}) 를 계산하면?`, visual:`<div style="font-family:var(--font-title);font-size:28px;">(${a}) + (+${b}) = ?</div>`, choices:shuffle([...w]), answer:String(ans), explain:`부호가 다른 두 수의 덧셈은 절댓값 차에 큰 쪽 부호를 붙입니다. 답은 ${ans}입니다.`, isFinalBoss: i===9 });
+        } else {
+          const k = rand(2, 6), x = rand(2, 5), ans = k * x;
+          const w = new Set([String(ans)]); while (w.size < 4) w.add(String(ans + rand(-4, 6)));
+          qs.push({ tag:'중1 수학 · 정비례', type:'choice', prompt:`y = ${k}x 에서 x = ${x}일 때 y의 값은?`, visual:`<div style="font-family:var(--font-title);font-size:26px;">y = ${k}x (x = ${x})</div>`, choices:shuffle([...w]), answer:String(ans), explain:`x = ${x}을 대입하면 y = ${k} × ${x} = ${ans} 입니다.`, isFinalBoss: i===9 });
+        }
+      } else if (grade === 2) {
+        if (i < 4) {
+          const m = rand(2, 5), n = rand(2, 5), ans = `a^${m+n}`;
+          const w = new Set([ans, `a^${m*n}`, `a^${Math.abs(m-n)+1}`, `2a^${m+n}`]);
+          while (w.size < 4) w.add(`a^${m+n+rand(1,3)}`);
+          qs.push({ tag:'중2 수학 · 지수법칙', type:'choice', prompt:`a^${m} × a^${n} 을 간단히 하면?`, visual:`<div style="font-family:var(--font-title);font-size:28px;">a^${m} × a^${n}</div>`, choices:shuffle([...w].slice(0,4)), answer:ans, explain:`밑이 같은 거듭제곱 곱셈은 지수를 더합니다(${m}+${n}=${m+n}).`, isFinalBoss: i===9 });
+        } else if (i < 7) {
+          const x = rand(1, 6), y = rand(1, 6), ans = `x=${x}, y=${y}`;
+          qs.push({ tag:'중2 수학 · 연립방정식', type:'choice', prompt:`x + y = ${x+y}, x - y = ${x-y} 의 해는?`, visual:`<div style="font-family:var(--font-title);font-size:22px;">x + y = ${x+y}<br>x - y = ${x-y}</div>`, choices:shuffle([ans, `x=${y+1}, y=${x}`, `x=${x+1}, y=${y-1}`, `x=${x+2}, y=${y}`]), answer:ans, explain:`두 식을 더하면 2x = ${2*x} → x = ${x}, 대입하면 y = ${y}입니다.`, isFinalBoss: i===9 });
+        } else {
+          const a = rand(-5, 6) || 3, b = rand(-7, 8);
+          const w = new Set([String(a)]); while (w.size < 4) w.add(String(a + rand(-3, 4)));
+          qs.push({ tag:'중2 수학 · 일차함수', type:'choice', prompt:`일차함수 y = ${a}x ${b>=0?'+ '+b:'- '+Math.abs(b)} 의 기울기는?`, visual:`<div style="font-family:var(--font-title);font-size:24px;">y = ${a}x ${b>=0?'+ '+b:'- '+Math.abs(b)}</div>`, choices:shuffle([...w]), answer:String(a), explain:`y = ax + b에서 x의 계수 a(${a})가 기울기입니다.`, isFinalBoss: i===9 });
+        }
+      } else {
+        if (i < 4) {
+          const n = rand(2, 9), sq = n * n;
+          qs.push({ tag:'중3 수학 · 제곱근', type:'choice', prompt:`${sq}의 제곱근을 모두 구하면?`, visual:`<div style="font-family:var(--font-title);font-size:28px;">${sq}의 제곱근</div>`, choices:shuffle([`±${n}`, String(n), String(-n), `±${sq}`]), answer:`±${n}`, explain:`제곱해서 ${sq}가 되는 수는 ±${n}입니다.`, isFinalBoss: i===9 });
+        } else if (i < 7) {
+          const a = rand(1, 5), b = rand(2, 6), ans = `(x + ${a})(x + ${b})`;
+          qs.push({ tag:'중3 수학 · 인수분해', type:'choice', prompt:`x² + ${a+b}x + ${a*b} 을 인수분해하면?`, visual:`<div style="font-family:var(--font-title);font-size:24px;">x² + ${a+b}x + ${a*b}</div>`, choices:shuffle([ans, `(x - ${a})(x - ${b})`, `(x + ${a})(x - ${b})`, `(x + 1)(x + ${a*b})`]), answer:ans, explain:`합이 ${a+b}, 곱이 ${a*b}인 두 수는 ${a}와 ${b}입니다.`, isFinalBoss: i===9 });
+        } else {
+          const p = rand(1, 5), q = rand(-4, 6), ans = `(${p}, ${q})`;
+          qs.push({ tag:'중3 수학 · 이차함수', type:'choice', prompt:`y = (x - ${p})² ${q>=0?'+ '+q:'- '+Math.abs(q)} 의 꼭짓점은?`, visual:`<div style="font-family:var(--font-title);font-size:22px;">y = (x - ${p})² ${q>=0?'+ '+q:'- '+Math.abs(q)}</div>`, choices:shuffle([ans, `(${-p}, ${q})`, `(${p}, ${-q})`, `(0, ${q})`]), answer:ans, explain:`y = a(x - p)² + q의 꼭짓점은 (p, q)이므로 (${p}, ${q})입니다.`, isFinalBoss: i===9 });
+        }
+      }
+    }
+    return qs;
+  }
+  const pool = shuffle((MID_BANK[grade] && MID_BANK[grade][subj]) || MID_BANK[1].ko);
+  return pool.slice(0, 10).map((item, idx) => ({
+    tag: item.tag, type: 'choice', prompt: item.q,
+    visual: `<div style="font-size:15px; font-weight:800; color:var(--blue-dark); background:var(--blue-soft); padding:10px 14px; border-radius:12px;">📘 중${grade} ${subj==='ko'?'국어':'영어'} 핵심 문제</div>`,
+    choices: shuffle(item.c), answer: item.a, explain: item.ex, isFinalBoss: idx === 9
+  }));
+}
+
 function buildQuestions(subj, stage) {
+  if (state.track === 'mid') return buildMiddleQuestions(subj, state.midGrade || 1);
   const qs = [];
   const ssKey = `${subj}_${stage}`;
   const usedThisRound = new Set();
@@ -3051,9 +3199,39 @@ function renderHome() {
   document.getElementById('soundToggle').textContent = sfxIcons[state.sfxLv ?? 2];
   document.getElementById('bgmToggle').textContent = bgmIcons[state.bgmLv ?? 1];
 
-  document.querySelectorAll('.stage-btn').forEach(b => {
+  document.querySelectorAll('.stage-btn:not(.mid-btn)').forEach(b => {
     b.classList.toggle('active', Number(b.dataset.stage) === state.stage);
   });
+  const isMid = state.track === 'mid';
+  const ss = document.getElementById('stageStrip');
+  const ms = document.getElementById('midGradeStrip');
+  if (ss) ss.style.display = isMid ? 'none' : 'grid';
+  if (ms) ms.style.display = isMid ? 'grid' : 'none';
+  const tkBtn = document.getElementById('trackKidsBtn');
+  const tmBtn = document.getElementById('trackMidBtn');
+  if (tkBtn && tmBtn) {
+    tkBtn.style.background = isMid ? 'transparent' : 'var(--blue)';
+    tkBtn.style.color = isMid ? 'var(--muted)' : '#fff';
+    tmBtn.style.background = isMid ? 'var(--blue)' : 'transparent';
+    tmBtn.style.color = isMid ? '#fff' : 'var(--muted)';
+  }
+  document.querySelectorAll('.mid-btn').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.mid) === (state.midGrade || 1));
+  });
+  const koCard = document.querySelector('.subj-card.ko');
+  const mathCard = document.querySelector('.subj-card.math');
+  const enCard = document.querySelector('.subj-card.en');
+  if (koCard && mathCard && enCard) {
+    koCard.querySelector('.subj-name').textContent = isMid ? `중${state.midGrade} 국어` : '한글 학습지';
+    koCard.querySelector('.subj-desc').textContent = isMid ? '문법 · 어휘 · 독해 핵심' : '그림 단어 · 블록 조립 · 따라쓰기';
+    mathCard.querySelector('.subj-name').textContent = isMid ? `중${state.midGrade} 수학` : '수학 학습지';
+    mathCard.querySelector('.subj-desc').textContent = isMid ? '핵심 연산 · 개념 실전' : '구몬식 세로셈 · 키패드 · 시계';
+    enCard.querySelector('.subj-name').textContent = isMid ? `중${state.midGrade} 영어` : '영어 학습지';
+    enCard.querySelector('.subj-desc').textContent = isMid ? '필수 영단어 · 영문법' : '파닉스 듣기 · 그림 영단어';
+    document.querySelectorAll('.subj-card .tool-btn:not(.primary)').forEach(btn => {
+      if (btn.textContent.includes('쓰기')) btn.style.display = isMid ? 'none' : '';
+    });
+  }
 
   const setProg = (id, lbl, val) => {
     const c = Math.min(10, val);
@@ -3101,7 +3279,20 @@ function renderHome() {
   });
 }
 
-document.querySelectorAll('.stage-btn').forEach(btn => {
+function setTrack(t) {
+  state.track = t;
+  lsSet('daeeun_track', t);
+  playTone([560], 0.06);
+  renderHome();
+}
+function setMidGrade(g) {
+  state.midGrade = g;
+  lsSet('daeeun_mid_grade', g);
+  playTone([620], 0.06);
+  renderHome();
+}
+
+document.querySelectorAll('.stage-btn:not(.mid-btn)').forEach(btn => {
   btn.onclick = () => {
     state.stage = Number(btn.dataset.stage);
     lsSet('daeeun_stage', state.stage);
@@ -3328,10 +3519,15 @@ function handleResult(ok) {
   }, 450);
 
   fb.className = 'feedback-bar show ok';
-  document.getElementById('feedbackText').textContent = q.isFinalBoss ? `최종 보스 격파! 보너스 별 +2 ⭐` : '망치 쾅!! 정답이에요 +1 ⭐';
-  setTimeout(() => {
-    nextQuestion();
-  }, 1850);
+  if (q.explain) {
+    document.getElementById('feedbackText').innerHTML = `${q.isFinalBoss ? '최종 보스 격파! +2⭐' : '정답! +1⭐'}<br><span style="font-size:12.5px; font-weight:600; opacity:0.92;">💡 ${q.explain}</span>`;
+    document.getElementById('nextBtn').style.display = 'inline-block';
+  } else {
+    document.getElementById('feedbackText').textContent = q.isFinalBoss ? `최종 보스 격파! 보너스 별 +2 ⭐` : '망치 쾅!! 정답이에요 +1 ⭐';
+    setTimeout(() => {
+      nextQuestion();
+    }, 1850);
+  }
 }
 
 function nextQuestion() {
