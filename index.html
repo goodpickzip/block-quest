@@ -1969,15 +1969,21 @@ function showView(id, push = true) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if (push && id !== 'viewHome') {
-    try { history.pushState({ view: id }, ''); } catch (e) {}
+    try { history.pushState({ view: id }, '', '#' + id); } catch (e) {}
+  } else if (push && id === 'viewHome' && location.hash) {
+    try { history.replaceState({ view: 'viewHome' }, '', location.pathname + location.search); } catch (e) {}
   }
 }
-window.addEventListener('popstate', () => {
+function handleBackToHome() {
   const active = document.querySelector('.view.active');
   if (active && active.id !== 'viewHome') {
     showView('viewHome', false);
     renderHome();
   }
+}
+window.addEventListener('popstate', handleBackToHome);
+window.addEventListener('hashchange', () => {
+  if (!location.hash || location.hash === '#viewHome') handleBackToHome();
 });
 
 function goHome() {
