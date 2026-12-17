@@ -1322,11 +1322,12 @@
         <button id="trackMidBtn" onclick="setTrack('mid')" style="border:none; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:800; cursor:pointer; background:transparent; color:var(--muted);">📘 중등 (중1·2·3)</button>
       </div>
     </div>
-    <div id="midGradeStrip" style="display:none; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px;">
+    <div id="midGradeStrip" style="display:none; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px;">
       <button class="stage-btn mid-btn" data-mid="1" onclick="setMidGrade(1)"><div class="stage-lv">중1 과정</div><div class="stage-sub">품사·방정식·기초문법</div></button>
       <button class="stage-btn mid-btn" data-mid="2" onclick="setMidGrade(2)"><div class="stage-lv">중2 과정</div><div class="stage-sub">성분·일차함수·현재완료</div></button>
       <button class="stage-btn mid-btn" data-mid="3" onclick="setMidGrade(3)"><div class="stage-lv">중3 과정</div><div class="stage-sub">짜임·이차함수·관계대명사</div></button>
     </div>
+    <div id="midPartStrip" style="display:none; gap:6px; flex-wrap:wrap; margin-bottom:14px;"></div>
     <div class="stage-strip" id="stageStrip">
       <button class="stage-btn" data-stage="1">
         <div class="stage-lv">1단계</div>
@@ -2280,15 +2281,17 @@ const MID_BANK = {
 };
 
 function buildMiddleQuestions(subj, grade) {
+  const part = state.midPart || 'all';
   if (subj === 'math') {
     const qs = [];
     for (let i = 0; i < 10; i++) {
+      const mode = part === 'p1' ? 1 : part === 'p2' ? 5 : part === 'p3' ? 8 : i;
       if (grade === 1) {
-        if (i < 4) {
+        if (mode < 4) {
           const x = rand(2, 9), a = rand(2, 5), b = rand(1, 9), rhs = a * x + b;
           const w = new Set([String(x)]); while (w.size < 4) w.add(String(x + rand(-3, 4)));
           qs.push({ tag:'중1 수학 · 일차방정식', type:'choice', prompt:`${a}x + ${b} = ${rhs} 의 해 x는?`, visual:`<div style="font-family:var(--font-title);font-size:28px;">${a}x + ${b} = ${rhs}</div>`, choices:shuffle([...w]), answer:String(x), explain:`${a}x = ${rhs - b} 이므로 x = ${x} 입니다.`, isFinalBoss: i===9 });
-        } else if (i < 7) {
+        } else if (mode < 7) {
           const a = rand(-8, -2), b = rand(3, 12), ans = a + b;
           const w = new Set([String(ans)]); while (w.size < 4) w.add(String(ans + rand(-5, 5)));
           qs.push({ tag:'중1 수학 · 정수의 덧셈', type:'choice', prompt:`(${a}) + (+${b}) 를 계산하면?`, visual:`<div style="font-family:var(--font-title);font-size:28px;">(${a}) + (+${b}) = ?</div>`, choices:shuffle([...w]), answer:String(ans), explain:`부호가 다른 두 수의 덧셈은 절댓값 차에 큰 쪽 부호를 붙입니다. 답은 ${ans}입니다.`, isFinalBoss: i===9 });
@@ -2298,12 +2301,12 @@ function buildMiddleQuestions(subj, grade) {
           qs.push({ tag:'중1 수학 · 정비례', type:'choice', prompt:`y = ${k}x 에서 x = ${x}일 때 y의 값은?`, visual:`<div style="font-family:var(--font-title);font-size:26px;">y = ${k}x (x = ${x})</div>`, choices:shuffle([...w]), answer:String(ans), explain:`x = ${x}을 대입하면 y = ${k} × ${x} = ${ans} 입니다.`, isFinalBoss: i===9 });
         }
       } else if (grade === 2) {
-        if (i < 4) {
+        if (mode < 4) {
           const m = rand(2, 5), n = rand(2, 5), ans = `a^${m+n}`;
           const w = new Set([ans, `a^${m*n}`, `a^${Math.abs(m-n)+1}`, `2a^${m+n}`]);
           while (w.size < 4) w.add(`a^${m+n+rand(1,3)}`);
           qs.push({ tag:'중2 수학 · 지수법칙', type:'choice', prompt:`a^${m} × a^${n} 을 간단히 하면?`, visual:`<div style="font-family:var(--font-title);font-size:28px;">a^${m} × a^${n}</div>`, choices:shuffle([...w].slice(0,4)), answer:ans, explain:`밑이 같은 거듭제곱 곱셈은 지수를 더합니다(${m}+${n}=${m+n}).`, isFinalBoss: i===9 });
-        } else if (i < 7) {
+        } else if (mode < 7) {
           const x = rand(1, 6), y = rand(1, 6), ans = `x=${x}, y=${y}`;
           qs.push({ tag:'중2 수학 · 연립방정식', type:'choice', prompt:`x + y = ${x+y}, x - y = ${x-y} 의 해는?`, visual:`<div style="font-family:var(--font-title);font-size:22px;">x + y = ${x+y}<br>x - y = ${x-y}</div>`, choices:shuffle([ans, `x=${y+1}, y=${x}`, `x=${x+1}, y=${y-1}`, `x=${x+2}, y=${y}`]), answer:ans, explain:`두 식을 더하면 2x = ${2*x} → x = ${x}, 대입하면 y = ${y}입니다.`, isFinalBoss: i===9 });
         } else {
@@ -2312,10 +2315,10 @@ function buildMiddleQuestions(subj, grade) {
           qs.push({ tag:'중2 수학 · 일차함수', type:'choice', prompt:`일차함수 y = ${a}x ${b>=0?'+ '+b:'- '+Math.abs(b)} 의 기울기는?`, visual:`<div style="font-family:var(--font-title);font-size:24px;">y = ${a}x ${b>=0?'+ '+b:'- '+Math.abs(b)}</div>`, choices:shuffle([...w]), answer:String(a), explain:`y = ax + b에서 x의 계수 a(${a})가 기울기입니다.`, isFinalBoss: i===9 });
         }
       } else {
-        if (i < 4) {
+        if (mode < 4) {
           const n = rand(2, 9), sq = n * n;
           qs.push({ tag:'중3 수학 · 제곱근', type:'choice', prompt:`${sq}의 제곱근을 모두 구하면?`, visual:`<div style="font-family:var(--font-title);font-size:28px;">${sq}의 제곱근</div>`, choices:shuffle([`±${n}`, String(n), String(-n), `±${sq}`]), answer:`±${n}`, explain:`제곱해서 ${sq}가 되는 수는 ±${n}입니다.`, isFinalBoss: i===9 });
-        } else if (i < 7) {
+        } else if (mode < 7) {
           const a = rand(1, 5), b = rand(2, 6), ans = `(x + ${a})(x + ${b})`;
           qs.push({ tag:'중3 수학 · 인수분해', type:'choice', prompt:`x² + ${a+b}x + ${a*b} 을 인수분해하면?`, visual:`<div style="font-family:var(--font-title);font-size:24px;">x² + ${a+b}x + ${a*b}</div>`, choices:shuffle([ans, `(x - ${a})(x - ${b})`, `(x + ${a})(x - ${b})`, `(x + 1)(x + ${a*b})`]), answer:ans, explain:`합이 ${a+b}, 곱이 ${a*b}인 두 수는 ${a}와 ${b}입니다.`, isFinalBoss: i===9 });
         } else {
@@ -3342,18 +3345,43 @@ function renderHome() {
   });
 }
 
+const MID_PARTS = {
+  1: [{id:'all',lbl:'🌐 전체 랜덤'},{id:'p1',lbl:'📐 일차방정식'},{id:'p2',lbl:'🔢 정수의 덧셈'},{id:'p3',lbl:'📈 정비례'},{id:'lang',lbl:'📖 문법·어휘'}],
+  2: [{id:'all',lbl:'🌐 전체 랜덤'},{id:'p1',lbl:'⚡ 지수법칙'},{id:'p2',lbl:'🔗 연립방정식'},{id:'p3',lbl:'📈 일차함수'},{id:'lang',lbl:'📖 문법·어휘'}],
+  3: [{id:'all',lbl:'🌐 전체 랜덤'},{id:'p1',lbl:'√ 제곱근'},{id:'p2',lbl:'🧩 인수분해'},{id:'p3',lbl:'📊 이차함수'},{id:'lang',lbl:'📖 문법·어휘'}]
+};
+function renderMidParts() {
+  const el = document.getElementById('midPartStrip');
+  if (!el) return;
+  el.style.display = state.track === 'mid' ? 'flex' : 'none';
+  if (state.track !== 'mid') return;
+  const g = state.midGrade || 1;
+  const cur = state.midPart || 'all';
+  el.innerHTML = (MID_PARTS[g] || MID_PARTS[1]).map(p =>
+    `<button class="tool-btn" style="padding:6px 11px; font-size:12px; border-radius:999px; ${cur===p.id?'background:var(--blue); color:#fff; border-color:var(--blue);':''}" onclick="setMidPart('${p.id}')">${p.lbl}</button>`
+  ).join('');
+}
+function setMidPart(p) {
+  state.midPart = p;
+  playTone([640], 0.05);
+  renderMidParts();
+}
 function setTrack(t) {
   state.track = t;
   lsSet('daeeun_track', t);
   playTone([560], 0.06);
   renderHome();
+  renderMidParts();
 }
 function setMidGrade(g) {
   state.midGrade = g;
+  state.midPart = 'all';
   lsSet('daeeun_mid_grade', g);
   playTone([620], 0.06);
   renderHome();
+  renderMidParts();
 }
+setTimeout(renderMidParts, 0);
 
 document.querySelectorAll('.stage-btn:not(.mid-btn)').forEach(btn => {
   btn.onclick = () => {
@@ -3462,6 +3490,77 @@ document.getElementById('welcomeStartBtn').onclick = () => {
 
 /* ---------- Quiz Runner ---------- */
 let quiz = { subj: 'ko', list: [], idx: 0, score: 0, combo: 0, qStart: 0, locked: false, hadWrong: false, typed: '' };
+
+
+const __origBuildQuestions = buildQuestions;
+buildQuestions = function(subj, stage) {
+  if (state.track === 'mid') return buildMiddleQuestions(subj, state.midGrade || 1);
+  if (subj === 'ko' && stage === 3) {
+    const CHOS = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    const CHO_IDX = [0,2,3,5,6,7,9,11,12,14,15,16,17,18];
+    const JUNGS = ['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ','ㅛ','ㅜ','ㅠ','ㅡ','ㅣ'];
+    const JUNG_IDX = [0,2,4,6,8,12,13,17,18,20];
+    const combos = [];
+    for (let ci = 0; ci < CHOS.length; ci++) {
+      for (let ji = 0; ji < JUNGS.length; ji++) {
+        const ch = String.fromCharCode(0xAC00 + CHO_IDX[ci] * 588 + JUNG_IDX[ji] * 28);
+        combos.push({ c: CHOS[ci], v: JUNGS[ji], res: ch });
+      }
+    }
+    const rKey = 'ko_3_gen';
+    const prev = new Set(recentKeys[rKey] || []);
+    let pool = shuffle(combos.filter(x => !prev.has(x.res)));
+    if (pool.length < 10) pool = shuffle(combos);
+    const picked = pool.slice(0, 10);
+    recentKeys[rKey] = picked.map(x => x.res);
+    return picked.map((item, idx) => {
+      const wrong = shuffle(combos.filter(x => x.res !== item.res)).slice(0, 3).map(x => x.res);
+      return {
+        tag: '3단계 · 글자 조립', type: 'choice',
+        prompt: `'${item.c}' 과 '${item.v}' 를 합치면 어떤 글자가 될까요?`, speakText: item.res,
+        visual: `<div class="jamo-stage"><span class="jamo-fly-l">${item.c}</span><span>+</span><span class="jamo-fly-r">${item.v}</span><span>=</span><span class="jamo-res">?</span></div>`,
+        choices: shuffle([item.res, ...wrong]), answer: item.res, isFinalBoss: idx === 9
+      };
+    });
+  }
+  if (subj === 'ko' && stage >= 4 && window.__KO_EXTRA && window.__KO_EXTRA[stage]) {
+    const ext = window.__KO_EXTRA[stage];
+    const orig = __origBuildQuestions(subj, stage);
+    const extQs = ext.map(it => ({
+      tag: `${stage}단계 · 심화 학습`, type: 'choice',
+      prompt: it.q, speakText: it.a,
+      visual: it.pic ? `<div style="font-size:52px; line-height:1.1;">${it.pic}</div>` : `<div style="font-size:16px; font-weight:800; color:var(--blue-dark); background:var(--blue-soft); padding:10px 14px; border-radius:12px;">📖 ${stage}단계 한글 퀴즈</div>`,
+      choices: shuffle([it.a, ...it.w]), answer: it.a
+    }));
+    const all = [...orig, ...extQs];
+    const rKey = `ko_${stage}_all`;
+    const prev = new Set(recentKeys[rKey] || []);
+    let fresh = shuffle(all.filter(x => !prev.has(x.prompt + x.answer)));
+    if (fresh.length < 10) fresh = [...fresh, ...shuffle(all.filter(x => prev.has(x.prompt + x.answer)))];
+    const picked = fresh.slice(0, 10).map((q, idx) => ({ ...q, isFinalBoss: idx === 9 }));
+    recentKeys[rKey] = picked.map(x => x.prompt + x.answer);
+    return picked;
+  }
+  if (subj === 'en' && stage >= 4 && window.__EN_EXTRA && window.__EN_EXTRA[stage]) {
+    const ext = window.__EN_EXTRA[stage];
+    const orig = __origBuildQuestions(subj, stage);
+    const extQs = ext.map(it => ({
+      tag: `${stage}단계 · 영어 퀴즈`, type: 'choice',
+      prompt: it.q, speakText: it.a,
+      visual: `<div style="font-size:16px; font-weight:800; color:var(--blue-dark); background:var(--blue-soft); padding:10px 14px; border-radius:12px;">🔤 ${stage}단계 영어 퀴즈</div>`,
+      choices: shuffle([it.a, ...it.w]), answer: it.a
+    }));
+    const all = [...orig, ...extQs];
+    const rKey = `en_${stage}_all`;
+    const prev = new Set(recentKeys[rKey] || []);
+    let fresh = shuffle(all.filter(x => !prev.has(x.prompt + x.answer)));
+    if (fresh.length < 10) fresh = [...fresh, ...shuffle(all.filter(x => prev.has(x.prompt + x.answer)))];
+    const picked = fresh.slice(0, 10).map((q, idx) => ({ ...q, isFinalBoss: idx === 9 }));
+    recentKeys[rKey] = picked.map(x => x.prompt + x.answer);
+    return picked;
+  }
+  return __origBuildQuestions(subj, stage);
+};
 
 function startQuiz(subj) {
   quiz = { subj, list: buildQuestions(subj, state.stage), idx: 0, score: 0, combo: 0, qStart: Date.now(), startedAt: Date.now(), locked: false, hadWrong: false, typed: '' };
