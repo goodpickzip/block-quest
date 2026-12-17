@@ -1609,12 +1609,13 @@
         </div>
         <div style="margin-bottom:10px;">
           <div style="font-size:12.5px; font-weight:800; color:var(--muted); margin-bottom:6px;">🎙️ 선생님 목소리 선택</div>
-          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;" id="voicePicker">
-            <button class="tool-btn voice-opt" data-voice="default" style="padding:7px 6px; font-size:12px;" onclick="setVoice('default')">👩 기본 밝음</button>
-            <button class="tool-btn voice-opt" data-voice="podcaster4" style="padding:7px 6px; font-size:12px;" onclick="setVoice('podcaster4')">👩 발랄함</button>
+          <div id="voicePicker" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+            <button class="tool-btn voice-opt" data-voice="podcaster4" style="padding:7px 6px; font-size:12px;" onclick="setVoice('podcaster4')">👩 기본 밝음</button>
+            <button class="tool-btn voice-opt" data-voice="default" style="padding:7px 6px; font-size:12px;" onclick="setVoice('default')">👩 차분한 톤</button>
             <button class="tool-btn voice-opt" data-voice="assistant5" style="padding:7px 6px; font-size:12px;" onclick="setVoice('assistant5')">👨 따뜻함</button>
           </div>
         </div>
+        <button class="tool-btn primary" style="width:100%; margin-bottom:10px; padding:9px;" onclick="saveSettings()">💾 설정 저장</button>
         <div style="display:flex; gap:6px; margin-bottom:8px;">
           <input type="password" id="newUserPwInput" placeholder="내 계정 새 비밀번호" style="flex:1; padding:8px 10px; border:1.5px solid var(--border); border-radius:10px; font-size:13px;">
           <button class="tool-btn" style="padding:7px 10px; font-size:12px;" onclick="changeUserPw()">변경</button>
@@ -1739,7 +1740,7 @@ function buildStateForUser() {
     stats: lsGet('daeeun_stats', { solved: 0, correct: 0, totalSec: 0 }),
     sfxLv: lsGet('daeeun_sfx_lv', 2),
     bgmLv: lsGet('daeeun_bgm_lv', 1),
-    voice: lsGet('daeeun_voice', 'default'),
+    voice: lsGet('daeeun_voice', 'podcaster4'),
     dark: lsGet('daeeun_dark', false),
     theme: lsGet('daeeun_theme', 'medieval')
   };
@@ -1995,6 +1996,15 @@ function setVoice(v) {
     b.style.color = active ? 'var(--blue-dark)' : 'var(--text)';
   });
   speak('WELCOME_1');
+}
+
+function saveSettings() {
+  lsSet('daeeun_voice', state.voice || 'podcaster4');
+  lsSet('daeeun_sfx_lv', state.sfxLv ?? 2);
+  lsSet('daeeun_bgm_lv', state.bgmLv ?? 1);
+  const msg = document.getElementById('cfgMsg');
+  if (msg) msg.textContent = '✅ 설정이 저장되었어요!';
+  setTimeout(() => { if (msg && msg.textContent === '✅ 설정이 저장되었어요!') msg.textContent = ''; }, 2000);
 }
 
 function speak(text, lang = 'ko-KR') {
