@@ -1377,7 +1377,7 @@ function lsSet(k, v) {
 }
 
 let state = {
-  stage: lsGet('daeeun_stage', 1),
+  stage: Number(lsGet('daeeun_stage', 1)) || 1,
   stars: lsGet('daeeun_stars', 0),
   streak: lsGet('daeeun_streak', 1),
   lastDate: lsGet('daeeun_last_date', TODAY_KEY),
@@ -1965,10 +1965,20 @@ function buildQuestions(subj, stage) {
 }
 
 /* ---------- Navigation & Rendering ---------- */
-function showView(id) {
+function showView(id, push = true) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  if (push && id !== 'viewHome') {
+    try { history.pushState({ view: id }, ''); } catch (e) {}
+  }
 }
+window.addEventListener('popstate', () => {
+  const active = document.querySelector('.view.active');
+  if (active && active.id !== 'viewHome') {
+    showView('viewHome', false);
+    renderHome();
+  }
+});
 
 function goHome() {
   renderHome();
