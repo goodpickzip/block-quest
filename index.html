@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="대은이네 학습지">
+<meta name="apple-mobile-web-app-title" content="우리가족 학습지">
 <meta name="theme-color" content="#2563EB">
 <title>우리가족 학습지</title>
 <link rel="manifest" href="manifest.json">
@@ -1550,7 +1550,7 @@
     <div class="welcome-hero">🤖</div>
     <div style="font-family:var(--font-title); font-size:24px; color:var(--text);" id="welcomeTitle">안녕, 대은아! 👋</div>
     <p style="font-size:15px; color:var(--muted); line-height:1.55; margin:10px 0 0; font-weight:700;" id="welcomeBody">
-      오늘도 <strong style="color:var(--blue-dark);">대은이네 학습지</strong>에 온 걸 환영해!<br>
+      오늘도 <strong style="color:var(--blue-dark);">우리가족 학습지</strong>에 온 걸 환영해!<br>
       블록 히어로랑 10문제 깨고 별 모으러 가자!
     </p>
     <button class="welcome-btn" id="welcomeStartBtn">🚀 신나는 학습 시작하기!</button>
@@ -1681,9 +1681,9 @@
       <span>현재 접속: <strong id="authCurUserTxt">대은이</strong></span>
       <button class="tool-btn" style="padding:4px 10px; font-size:12px; color:#DC2626;" onclick="logoutAccount()">🚪 로그아웃</button>
     </div>
-    <p style="font-size:13px; color:var(--muted); margin-top:0;">이름을 적으면 자동으로 <strong>○○네 학습지</strong>로 바뀌고, 학습 기록도 따로 저장돼요.</p>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">이름을 적으면 자동으로 <strong>○○ 학습지</strong>로 바뀌고, 학습 기록도 따로 저장돼요.</p>
     <div style="display:flex; flex-direction:column; gap:8px;">
-      <input type="text" id="authIdInput" placeholder="이름 또는 아이디 (예: 대은이 → 대은이네 학습지)" style="padding:10px 12px; border:2px solid var(--border); border-radius:12px; font-size:15px;">
+      <input type="text" id="authIdInput" placeholder="이름 또는 아이디 (예: 이대은 → 이대은 학습지)" style="padding:10px 12px; border:2px solid var(--border); border-radius:12px; font-size:15px;">
       <input type="password" id="authPwInput" placeholder="비밀번호 입력" style="padding:10px 12px; border:2px solid var(--border); border-radius:12px; font-size:15px;">
     </div>
     <div id="authMsg" style="font-size:12.5px; color:#DC2626; font-weight:700; min-height:18px; margin-top:6px;"></div>
@@ -2862,9 +2862,7 @@ function getStudyTitle(uid) {
   const u = (uid || '').trim();
   if (!u) return '우리가족 학습지';
   if (u.endsWith('학습지')) return u;
-  if (u.endsWith('네')) return `${u} 학습지`;
-  if (['아빠','엄마','아버지','어머니','할아버지','할머니','삼촌','이모','고모'].includes(u)) return `${u}의 학습지`;
-  return `${u}네 학습지`;
+  return `${u} 학습지`;
 }
 function renderHome() {
   const lbl = document.getElementById('curUserLbl');
