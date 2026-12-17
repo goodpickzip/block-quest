@@ -855,6 +855,97 @@
   .feedback-bar.ok { background: var(--mint-soft); color: #065F46; border: 2px solid #6EE7B7; }
   .feedback-bar.bad { background: var(--red-soft); color: #991B1B; border: 2px solid #FCA5A5; }
 
+  /* Roblox-style Hero Hammer Action Stage */
+  .action-stage {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    min-height: 76px;
+  }
+  .hero-unit {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    transition: transform 0.18s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+  .hero-unit.swing {
+    animation: heroDash 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  .hero-unit.oops {
+    animation: shake 0.35s;
+  }
+  @keyframes heroDash {
+    0% { transform: translateX(0) scale(1); }
+    45% { transform: translateX(64px) translateY(-10px) scale(1.12); }
+    70% { transform: translateX(54px) scale(1.05); }
+    100% { transform: translateX(0) scale(1); }
+  }
+  .hammer-svg {
+    transform-origin: bottom left;
+    transition: transform 0.15s;
+  }
+  .hero-unit.swing .hammer-svg {
+    animation: hammerHit 0.45s ease;
+  }
+  @keyframes hammerHit {
+    0% { transform: rotate(-20deg); }
+    45% { transform: rotate(55deg) scale(1.2); }
+    100% { transform: rotate(0deg); }
+  }
+  .target-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: transform 0.2s;
+  }
+  .target-block.hit {
+    animation: blockSmash 0.45s ease;
+  }
+  @keyframes blockSmash {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.2) rotate(12deg); }
+    70% { transform: scale(0.85) rotate(-8deg); }
+    100% { transform: scale(1); }
+  }
+  .combo-pill {
+    background: var(--yellow-soft);
+    border: 2px solid #E5C97B;
+    color: #B45309;
+    font-family: var(--font-title);
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .bang-text {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-family: var(--font-title);
+    font-size: 26px;
+    color: #EA580C;
+    text-shadow: 0 2px 0 #FFF;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .bang-text.pop {
+    animation: bangPop 0.65s ease forwards;
+  }
+  @keyframes bangPop {
+    0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+    50% { transform: translate(-50%, -80%) scale(1.3); opacity: 1; }
+    100% { transform: translate(-50%, -115%) scale(1); opacity: 0; }
+  }
+
   /* Result Modal / View */
   .result-card {
     background: #FFF;
@@ -1124,6 +1215,27 @@
     </div>
 
     <div class="study-card">
+      <div class="action-stage" id="actionStage">
+        <div class="hero-unit" id="heroUnit">
+          <svg width="46" height="46" viewBox="0 0 48 48">
+            <rect x="10" y="6" width="28" height="22" rx="6" fill="#3B6FD8"/>
+            <rect x="16" y="13" width="4" height="5" rx="1.5" fill="#FFF"/>
+            <rect x="28" y="13" width="4" height="5" rx="1.5" fill="#FFF"/>
+            <path d="M19 22h10" stroke="#FFF" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="13" y="29" width="22" height="14" rx="4" fill="#1D9A6C"/>
+          </svg>
+          <svg class="hammer-svg" width="34" height="34" viewBox="0 0 36 36">
+            <rect x="15" y="14" width="6" height="18" rx="3" fill="#B45309"/>
+            <rect x="6" y="5" width="24" height="12" rx="4" fill="#EAB308" stroke="#B45309" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="combo-pill" id="comboPill">🔥 준비!</div>
+        <div class="target-block" id="targetBlock">
+          <div style="font-size:28px; line-height:1;" id="targetEmoji">📦</div>
+          <div style="font-size:11px; font-weight:800; color:var(--muted);" id="targetLabel">문제 블록</div>
+        </div>
+        <div class="bang-text" id="bangText">쾅!! ⭐</div>
+      </div>
       <div class="q-tag" id="qTag">한글</div>
       <div class="q-prompt" id="qPrompt">문제</div>
       <div class="q-visual" id="qVisual"></div>
@@ -1609,10 +1721,10 @@ document.getElementById('soundToggle').onclick = () => {
 };
 
 /* ---------- Quiz Runner ---------- */
-let quiz = { subj: 'ko', list: [], idx: 0, score: 0, locked: false, typed: '' };
+let quiz = { subj: 'ko', list: [], idx: 0, score: 0, combo: 0, qStart: 0, locked: false, typed: '' };
 
 function startQuiz(subj) {
-  quiz = { subj, list: buildQuestions(subj, state.stage), idx: 0, score: 0, locked: false, typed: '' };
+  quiz = { subj, list: buildQuestions(subj, state.stage), idx: 0, score: 0, combo: 0, qStart: Date.now(), locked: false, typed: '' };
   showView('viewStudy');
   renderQuestion();
 }
@@ -1623,6 +1735,14 @@ function renderQuestion() {
   const q = quiz.list[quiz.idx];
   quiz.locked = false;
   quiz.typed = '';
+  quiz.qStart = Date.now();
+  const isBoss = (quiz.idx === 4 || quiz.idx === 9);
+  document.getElementById('heroUnit').className = 'hero-unit';
+  document.getElementById('targetBlock').className = 'target-block';
+  document.getElementById('targetEmoji').textContent = isBoss ? '👾' : '📦';
+  document.getElementById('targetLabel').textContent = isBoss ? '보스 블록!' : '문제 블록';
+  document.getElementById('comboPill').textContent = quiz.combo >= 2 ? `🔥 ${quiz.combo}콤보!` : '⚡ 힘내라!';
+  document.getElementById('bangText').className = 'bang-text';
   document.getElementById('studyFill').style.width = `${((quiz.idx + 1) / 10) * 100}%`;
   document.getElementById('studyCount').textContent = `${quiz.idx + 1} / 10`;
   document.getElementById('qTag').textContent = q.tag;
@@ -1675,15 +1795,31 @@ function pickChoice(btn, val) {
 function handleResult(ok) {
   quiz.locked = true;
   const q = quiz.list[quiz.idx];
+  const fast = (Date.now() - quiz.qStart) <= 6000;
   state.stats.solved += 1;
+  const hero = document.getElementById('heroUnit');
+  const tgt = document.getElementById('targetBlock');
+  const bang = document.getElementById('bangText');
+
   if (ok) {
     quiz.score += 1;
+    quiz.combo += 1;
+    const bonus = fast ? 1 : 0;
     state.stats.correct += 1;
-    state.stars += 1;
+    state.stars += (1 + bonus);
     lsSet('daeeun_stars', state.stars);
     sfxOk();
+    hero.classList.remove('swing'); void hero.offsetWidth; hero.classList.add('swing');
+    tgt.classList.remove('hit'); void tgt.offsetWidth; tgt.classList.add('hit');
+    bang.textContent = fast ? '⚡ 번개망치 쾅!! +2⭐' : '🔨 쾅!! +1⭐';
+    bang.classList.remove('pop'); void bang.offsetWidth; bang.classList.add('pop');
+    document.getElementById('targetEmoji').textContent = '💥';
+    document.getElementById('comboPill').textContent = `🔥 ${quiz.combo}콤보!`;
   } else {
+    quiz.combo = 0;
     sfxBad();
+    hero.classList.remove('oops'); void hero.offsetWidth; hero.classList.add('oops');
+    document.getElementById('comboPill').textContent = '💪 다시 도전!';
     const label = q.label || q.answer;
     if (!state.mistakes.includes(label)) {
       state.mistakes = [label, ...state.mistakes].slice(0, 12);
@@ -1698,7 +1834,9 @@ function handleResult(ok) {
 
   const fb = document.getElementById('feedbackBar');
   fb.className = 'feedback-bar show ' + (ok ? 'ok' : 'bad');
-  document.getElementById('feedbackText').textContent = ok ? '정답이에요! 별 +1 ⭐' : `아쉬워요! 정답은 "${q.answer}" 예요.`;
+  document.getElementById('feedbackText').textContent = ok
+    ? (fast ? '번개 망치 쾅!! 보너스 별 +2 ⭐' : '망치 쾅!! 정답이에요 +1 ⭐')
+    : `아쉬워요! 정답은 "${q.answer}" 예요.`;
 }
 
 function nextQuestion() {
