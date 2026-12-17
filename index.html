@@ -12,31 +12,52 @@
 <link rel="manifest" href="manifest.json">
 <style>
   :root {
-    --bg: #F4F7FC;
-    --card: #FFFFFF;
-    --text: #1E293B;
-    --muted: #64748B;
-    --border: #E2E8F0;
-    --blue: #2563EB;
-    --blue-dark: #1D4ED8;
-    --blue-soft: #EFF6FF;
-    --mint: #10B981;
-    --mint-dark: #059669;
-    --mint-soft: #ECFDF5;
-    --orange: #F97316;
-    --orange-dark: #EA580C;
-    --orange-soft: #FFF7ED;
-    --yellow: #FBBF24;
-    --yellow-dark: #D97706;
-    --yellow-soft: #FEFCE8;
-    --purple: #8B5CF6;
-    --purple-dark: #7C3AED;
-    --purple-soft: #F5F3FF;
-    --red: #EF4444;
-    --red-soft: #FEF2F2;
+    --bg: #E9E2D4;
+    --card: #F6F2E9;
+    --surface: #EDE7DA;
+    --text: #2A2723;
+    --muted: #6B655C;
+    --border: #D8CFBE;
+    --blue: #3B6FD8;
+    --blue-dark: #2B54AC;
+    --blue-soft: #E5ECF7;
+    --mint: #1D9A6C;
+    --mint-dark: #147551;
+    --mint-soft: #E2F1EA;
+    --orange: #D97736;
+    --orange-dark: #B55B21;
+    --orange-soft: #F7ECE2;
+    --yellow: #EAB308;
+    --yellow-dark: #B45309;
+    --yellow-soft: #F7F1D8;
+    --purple: #7C5CD6;
+    --purple-dark: #5E42B3;
+    --purple-soft: #EDE9F8;
+    --red: #DC4C4C;
+    --red-soft: #F8E5E5;
     --font-title: 'Jua', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
     --radius: 22px;
+  }
+
+  body.dark-mode {
+    --bg: #161D28;
+    --card: #212B3B;
+    --surface: #283447;
+    --text: #E8EDF5;
+    --muted: #9BA8BC;
+    --border: #344257;
+    --blue: #5B8DEF;
+    --blue-dark: #3E6FD1;
+    --blue-soft: #263650;
+    --mint: #34B887;
+    --mint-dark: #218C65;
+    --mint-soft: #1F3933;
+    --orange: #E58D4F;
+    --orange-dark: #BA6A32;
+    --orange-soft: #3D2E25;
+    --yellow-soft: #3B3522;
+    --red-soft: #3E272A;
   }
 
   * {
@@ -118,14 +139,14 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: #FFF;
-    border: 2px solid #FDE68A;
+    background: var(--card);
+    border: 2px solid #E5C97B;
     border-radius: 999px;
     padding: 6px 12px;
     font-weight: 800;
     font-size: 14px;
     color: #B45309;
-    box-shadow: 0 2px 0 #FCD34D;
+    box-shadow: 0 2px 0 #D8B968;
   }
 
   .icon-btn {
@@ -133,13 +154,14 @@
     height: 40px;
     border-radius: 13px;
     border: 2px solid var(--border);
-    background: #FFF;
+    background: var(--card);
+    color: var(--text);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 18px;
     cursor: pointer;
-    box-shadow: 0 3px 0 #CBD5E1;
+    box-shadow: 0 3px 0 var(--border);
     transition: transform 0.08s, box-shadow 0.08s;
   }
 
@@ -155,14 +177,14 @@
 
   /* Hero Mascot Card */
   .hero-card {
-    background: linear-gradient(135deg, #2563EB 0%, #3B82F6 60%, #60A5FA 100%);
+    background: linear-gradient(135deg, #355FA8 0%, #4A78C4 100%);
     border-radius: 26px;
     padding: 18px 20px;
-    color: #FFF;
+    color: #F8FAFC;
     display: flex;
     align-items: center;
     gap: 16px;
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+    box-shadow: 0 6px 16px rgba(43, 84, 172, 0.18);
     margin-bottom: 16px;
     position: relative;
     overflow: hidden;
@@ -252,13 +274,13 @@
   }
 
   .stage-btn {
-    background: #FFF;
+    background: var(--card);
     border: 2px solid var(--border);
     border-radius: 16px;
     padding: 10px 10px;
     text-align: left;
     cursor: pointer;
-    box-shadow: 0 3px 0 #CBD5E1;
+    box-shadow: 0 3px 0 var(--border);
     transition: all 0.1s;
   }
 
@@ -925,6 +947,28 @@
     font-weight: 700;
     margin: 3px;
   }
+  .brand-title, .section-title, .stage-lv, .subj-name, .q-prompt, .study-count {
+    color: var(--text);
+  }
+  .panel-card, .study-card, .result-card, .modal-card {
+    background: var(--card);
+    border-color: var(--border);
+  }
+  .q-visual, .stamp-slot, .sticker-item, .stat-box, .key-btn {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .choice-btn {
+    background: var(--card);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .canvas-box {
+    background: var(--card);
+  }
+  .vertical-math { color: var(--text); }
+  .vertical-math .op-row { border-bottom-color: var(--text); }
 </style>
 </head>
 <body>
@@ -946,6 +990,7 @@
     </div>
     <div class="top-actions">
       <div class="pill-stat" title="모은 별">⭐ <span id="starCount">0</span></div>
+      <button class="icon-btn" id="darkToggle" title="눈 편한 다크 모드">🌙</button>
       <button class="icon-btn" id="soundToggle" title="소리 켜기/끄기">🔊</button>
       <button class="icon-btn" id="parentBtn" title="부모님 확인">🔒</button>
     </div>
@@ -979,19 +1024,19 @@
     </div>
     <div class="stage-strip" id="stageStrip">
       <button class="stage-btn" data-stage="1">
-        <div class="stage-lv">1단계 · 5~6세</div>
+        <div class="stage-lv">1단계</div>
         <div class="stage-sub">ㄱㄴㄷ · 1~10 세기 · ABC</div>
       </button>
       <button class="stage-btn" data-stage="2">
-        <div class="stage-lv">2단계 · 6~7세</div>
+        <div class="stage-lv">2단계</div>
         <div class="stage-sub">글자 조립 · 한자리 덧셈</div>
       </button>
       <button class="stage-btn" data-stage="3">
-        <div class="stage-lv">3단계 · 예비초등</div>
+        <div class="stage-lv">3단계</div>
         <div class="stage-sub">받침 단어 · 시계 · 두자리</div>
       </button>
       <button class="stage-btn" data-stage="4">
-        <div class="stage-lv">4단계 · 초등 1학년</div>
+        <div class="stage-lv">4단계</div>
         <div class="stage-sub">문장 빈칸 · 받아올림</div>
       </button>
     </div>
@@ -1210,7 +1255,8 @@ let state = {
   stickers: lsGet('daeeun_stickers', []),
   mistakes: lsGet('daeeun_mistakes', []),
   stats: lsGet('daeeun_stats', { solved: 0, correct: 0 }),
-  sound: lsGet('daeeun_sound', true)
+  sound: lsGet('daeeun_sound', true),
+  dark: lsGet('daeeun_dark', false)
 };
 
 if (state.todayDate !== TODAY_KEY) {
@@ -1487,6 +1533,8 @@ function renderHome() {
   document.getElementById('starCount').textContent = state.stars;
   document.getElementById('streakNum').textContent = state.streak;
   document.getElementById('todayTotal').textContent = state.todayKo + state.todayMath + state.todayEn;
+  document.body.classList.toggle('dark-mode', !!state.dark);
+  document.getElementById('darkToggle').textContent = state.dark ? '☀️' : '🌙';
   document.getElementById('soundToggle').textContent = state.sound ? '🔊' : '🔇';
 
   document.querySelectorAll('.stage-btn').forEach(b => {
@@ -1547,6 +1595,12 @@ document.querySelectorAll('.stage-btn').forEach(btn => {
     renderHome();
   };
 });
+
+document.getElementById('darkToggle').onclick = () => {
+  state.dark = !state.dark;
+  lsSet('daeeun_dark', state.dark);
+  renderHome();
+};
 
 document.getElementById('soundToggle').onclick = () => {
   state.sound = !state.sound;
