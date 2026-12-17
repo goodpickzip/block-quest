@@ -1864,10 +1864,16 @@ function unlockAudio() {
     if (audioCtx.state === 'suspended') audioCtx.resume();
   } catch (e) {}
 }
-document.addEventListener('pointerdown', unlockAudio, { passive: true });
+document.addEventListener('pointerdown', () => {
+  unlockAudio();
+  if (state.bgmLv > 0 && currentUser && !bgmSynthTimer && (!bgmAudio || bgmAudio.paused)) {
+    const wm = document.getElementById('welcomeModal');
+    if (wm && wm.classList.contains('hidden')) startBgm();
+  }
+}, { passive: true });
 
 const SFX_VOLS = [0, 0.25, 0.55, 0.9];
-const BGM_VOLS = [0, 0.05, 0.12, 0.24];
+const BGM_VOLS = [0, 0.16, 0.30, 0.50];
 
 function playTone(freqs, dur = 0.12) {
   if (!state.sfxLv) return;
@@ -1973,6 +1979,7 @@ function nextBgmChoice() {
 }
 
 function playSynthTrack(mode) {
+  unlockAudio();
   stopBgmTimersOnly();
   let step = 0;
   const maxSteps = 28; // ~12-16s per synth piece then switch to next track
@@ -2009,17 +2016,21 @@ function stopBgmTimersOnly() {
 
 function playNextBgm() {
   if (!state.bgmLv) return;
+  unlockAudio();
   stopBgmTimersOnly();
-  try { if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {}
   const item = nextBgmChoice();
   if (item.kind === 'mp3') {
     try {
       const bSrc = (window.__INLINE_AUDIO && window.__INLINE_AUDIO['./' + item.src]) || item.src;
       bgmAudio = new Audio(bSrc);
-      bgmAudio.volume = BGM_VOLS[state.bgmLv] || 0.05;
+      bgmAudio.volume = BGM_VOLS[state.bgmLv] || 0.16;
       bgmAudio.onended = () => { if (state.bgmLv > 0) playNextBgm(); };
-      bgmAudio.play().catch(() => {});
-    } catch (e) {}
+      bgmAudio.play().catch(() => {
+        playSynthTrack(BGM_SYNTH_MODES[0]);
+      });
+    } catch (e) {
+      playSynthTrack(BGM_SYNTH_MODES[0]);
+    }
   } else {
     playSynthTrack(item.mode);
   }
