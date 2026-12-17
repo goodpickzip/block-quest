@@ -1232,6 +1232,7 @@
       </div>
     </div>
     <div class="top-actions">
+      <button class="pill-stat" id="userBadgeBtn" onclick="openAuthModal()" style="cursor:pointer; background:#EFF6FF; border-color:#93C5FD; color:#1E40AF;">👤 <span id="curUserLbl">대은이</span> ▾</button>
       <div class="pill-stat" title="모은 별">⭐ <span id="starCount">0</span></div>
       <button class="icon-btn" id="bgmToggle" title="배경음악 켜기/끄기">🎵</button>
       <button class="icon-btn" id="darkToggle" title="눈 편한 다크 모드">🌙</button>
@@ -1517,6 +1518,8 @@
         <div class="stat-box"><div class="stat-num" id="pTotal">0</div><div class="stat-lbl">누적 풀이 (오늘 <span id="pToday">0</span>)</div></div>
         <div class="stat-box"><div class="stat-num" id="pAcc">0%</div><div class="stat-lbl">평균 정답률</div></div>
       </div>
+      <div style="font-weight:800; font-size:14px; margin:12px 0 6px;">등록된 가족 계정별 현황</div>
+      <div id="pFamilyList" style="margin-bottom:14px; display:flex; flex-direction:column; gap:6px;"></div>
       <div style="font-weight:800; font-size:14px; margin:12px 0 6px;">과목별 상세 현황</div>
       <div id="pSubjectDetail" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:14px;"></div>
       <div style="font-weight:800; font-size:14px; margin-bottom:6px;">최근 학습 시간·세션 기록</div>
@@ -1531,46 +1534,82 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="authModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="section-title">👤 학습자 로그인 · 계정 관리</div>
+      <button class="icon-btn" onclick="closeAuthModal()">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">아이디별로 경험치·레벨·학습 시간이 따로 저장돼요.</p>
+    <div style="font-size:12px; font-weight:800; margin-bottom:6px;">등록된 계정 (눌러서 선택)</div>
+    <div id="authUserChips" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;"></div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <input type="text" id="authIdInput" placeholder="아이디 (예: 아빠, 엄마, 대은이)" style="padding:10px 12px; border:2px solid var(--border); border-radius:12px; font-size:15px;">
+      <input type="password" id="authPwInput" placeholder="비밀번호 (대은이는 비워둬도 돼요)" style="padding:10px 12px; border:2px solid var(--border); border-radius:12px; font-size:15px;">
+    </div>
+    <div id="authMsg" style="font-size:12.5px; color:#DC2626; font-weight:700; min-height:18px; margin-top:6px;"></div>
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <button class="tool-btn primary" style="flex:1;" onclick="loginAccount()">로그인 / 전환</button>
+      <button class="tool-btn" style="flex:1;" onclick="registerAccount()">새 계정 만들기</button>
+    </div>
+  </div>
+</div>
+
 <script>
-/* ---------- Storage Helpers (key-per-item) ---------- */
+/* ---------- Storage Helpers (per-user isolation) ---------- */
 const TODAY_KEY = new Date().toISOString().slice(0, 10);
-function lsGet(k, def) {
-  try {
-    const v = localStorage.getItem(k);
-    return v === null ? def : JSON.parse(v);
-  } catch (e) { return def; }
+function rawGet(k, def) {
+  try { const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); } catch (e) { return def; }
 }
-function lsSet(k, v) {
+function rawSet(k, v) {
   try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
 }
+let accounts = rawGet('daeeun_accounts', { '대은이': { pw: '' } });
+if (!accounts['대은이']) { accounts['대은이'] = { pw: '' }; rawSet('daeeun_accounts', accounts); }
+let currentUser = rawGet('daeeun_cur_user', '대은이');
+if (!accounts[currentUser]) { currentUser = '대은이'; rawSet('daeeun_cur_user', currentUser); }
 
-let state = {
-  stage: Number(lsGet('daeeun_stage', 1)) || 1,
-  stars: lsGet('daeeun_stars', 0),
-  streak: lsGet('daeeun_streak', 1),
-  lastDate: lsGet('daeeun_last_date', TODAY_KEY),
-  todayDate: lsGet('daeeun_today_date', TODAY_KEY),
-  todayKo: lsGet('daeeun_today_ko', 0),
-  todayMath: lsGet('daeeun_today_math', 0),
-  todayEn: lsGet('daeeun_today_en', 0),
-  todaySec: lsGet('daeeun_today_sec', 0),
-  stamps: lsGet('daeeun_stamps', []),
-  stickers: lsGet('daeeun_stickers', []),
-  mistakes: lsGet('daeeun_mistakes', []),
-  sessions: lsGet('daeeun_sessions', []),
-  stats: lsGet('daeeun_stats', { solved: 0, correct: 0, totalSec: 0 }),
-  sound: lsGet('daeeun_sound', true),
-  bgm: lsGet('daeeun_bgm', true),
-  dark: lsGet('daeeun_dark', false),
-  theme: lsGet('daeeun_theme', 'medieval')
-};
-
-if (state.todayDate !== TODAY_KEY) {
-  state.todayDate = TODAY_KEY;
-  state.todayKo = 0; state.todayMath = 0; state.todayEn = 0; state.todaySec = 0;
-  lsSet('daeeun_today_date', TODAY_KEY);
-  lsSet('daeeun_today_ko', 0); lsSet('daeeun_today_math', 0); lsSet('daeeun_today_en', 0); lsSet('daeeun_today_sec', 0);
+function userKey(k) {
+  return currentUser === '대은이' ? k : `${k}__${currentUser}`;
 }
+function lsGet(k, def) {
+  return rawGet(userKey(k), def);
+}
+function lsSet(k, v) {
+  rawSet(userKey(k), v);
+}
+
+function buildStateForUser() {
+  const s = {
+    stage: Number(lsGet('daeeun_stage', 1)) || 1,
+    stars: lsGet('daeeun_stars', 0),
+    streak: lsGet('daeeun_streak', 1),
+    lastDate: lsGet('daeeun_last_date', TODAY_KEY),
+    todayDate: lsGet('daeeun_today_date', TODAY_KEY),
+    todayKo: lsGet('daeeun_today_ko', 0),
+    todayMath: lsGet('daeeun_today_math', 0),
+    todayEn: lsGet('daeeun_today_en', 0),
+    todaySec: lsGet('daeeun_today_sec', 0),
+    stamps: lsGet('daeeun_stamps', []),
+    stickers: lsGet('daeeun_stickers', []),
+    mistakes: lsGet('daeeun_mistakes', []),
+    sessions: lsGet('daeeun_sessions', []),
+    stats: lsGet('daeeun_stats', { solved: 0, correct: 0, totalSec: 0 }),
+    sound: lsGet('daeeun_sound', true),
+    bgm: lsGet('daeeun_bgm', true),
+    dark: lsGet('daeeun_dark', false),
+    theme: lsGet('daeeun_theme', 'medieval')
+  };
+  if (s.todayDate !== TODAY_KEY) {
+    s.todayDate = TODAY_KEY;
+    s.todayKo = 0; s.todayMath = 0; s.todayEn = 0; s.todaySec = 0;
+    lsSet('daeeun_today_date', TODAY_KEY);
+    lsSet('daeeun_today_ko', 0); lsSet('daeeun_today_math', 0); lsSet('daeeun_today_en', 0); lsSet('daeeun_today_sec', 0);
+  }
+  return s;
+}
+
+let state = buildStateForUser();
 
 /* ---------- Sound (Web Audio + Speech) ---------- */
 let audioCtx = null;
@@ -2346,10 +2385,10 @@ function renderKingdomStage() {
   const tier = lvInfo.lv >= 30 ? 4 : (lvInfo.lv >= 10 ? 3 : (lvInfo.lv >= 3 ? 2 : 1));
 
   const themes = {
-    medieval: { bases: ['⛺','🏯','🏰','👑🏰'], hero: '🛡️🤖⚔️', titles: ['수습 기사','돌성 요새','중세 성주','황금 대왕국'], hello: '대은이 중세 왕국을 세우자!' },
-    army:     { bases: ['⛺','🚧','🪖🚜','🚁🎖️'], hero: '🪖🤖🎖️', titles: ['훈련병 기지','전술 초소','탱크 사령부','무적 특수부대'], hello: '특수부대 대은이 출동 준비 완료!' },
-    roblox:   { bases: ['🧱','🏠','🏗️🧱','🏆🧱'], hero: '🧱🤖🔨', titles: ['블록 오두막','레고 타워','블록 시티','전설 블록 월드'], hello: '로블록스 블록을 쌓아 올리자!' },
-    space:    { bases: ['🛰️','🛸','🚀','🌌👑'], hero: '👩‍🚀🤖⚡', titles: ['우주 정거장','달 기지','로켓 사령선','은하계 정복자'], hello: '우주 탐험대 대은이 발사 준비!' }
+    medieval: { bases: ['⛺','🏯','🏰','👑🏰'], hero: '🛡️🤖⚔️', titles: ['수습 기사','돌성 요새','중세 성주','황금 대왕국'], hello: `${currentUser}의 중세 왕국을 세우자!` },
+    army:     { bases: ['⛺','🚧','🪖🚜','🚁🎖️'], hero: '🪖🤖🎖️', titles: ['훈련병 기지','전술 초소','탱크 사령부','무적 특수부대'], hello: `특수부대 ${currentUser} 출동 준비 완료!` },
+    roblox:   { bases: ['🧱','🏠','🏗️🧱','🏆🧱'], hero: '🧱🤖🔨', titles: ['블록 오두막','레고 타워','블록 시티','전설 블록 월드'], hello: `${currentUser}의 블록을 쌓아 올리자!` },
+    space:    { bases: ['🛰️','🛸','🚀','🌌👑'], hero: '👩‍🚀🤖⚡', titles: ['우주 정거장','달 기지','로켓 사령선','은하계 정복자'], hello: `우주 탐험대 ${currentUser} 발사 준비!` }
   };
   const cfg = themes[state.theme] || themes.medieval;
   document.getElementById('rpgBaseIcon').textContent = cfg.bases[tier - 1];
@@ -2357,12 +2396,14 @@ function renderKingdomStage() {
   document.getElementById('rpgCastleLv').textContent = `Lv.${lvInfo.lv} · ${cfg.titles[tier - 1]}`;
   document.getElementById('heroHello').textContent = cfg.hello;
 
-  document.getElementById('expMainLbl').textContent = `⚡ 대은이 경험치 Lv.${lvInfo.lv}`;
+  document.getElementById('expMainLbl').textContent = `⚡ ${currentUser} 경험치 Lv.${lvInfo.lv}`;
   document.getElementById('expVal').textContent = `${lvInfo.cur} / ${lvInfo.need}`;
   document.getElementById('expBar').style.width = `${Math.max(6, Math.round((lvInfo.cur / lvInfo.need) * 100))}%`;
 }
 
 function renderHome() {
+  const lbl = document.getElementById('curUserLbl');
+  if (lbl) lbl.textContent = currentUser;
   document.getElementById('starCount').textContent = state.stars;
   document.getElementById('streakNum').textContent = state.streak;
   document.getElementById('todayTotal').textContent = state.todayKo + state.todayMath + state.todayEn;
@@ -2865,6 +2906,20 @@ function unlockParent() {
       </div>`).join('')
     : '<span style="font-size:13px; color:var(--muted);">아직 완료한 학습 기록이 없어요.</span>';
 
+  const fl = document.getElementById('pFamilyList');
+  if (fl) {
+    fl.innerHTML = Object.keys(accounts).map(uid => {
+      const pfx = uid === '대은이' ? '' : `__${uid}`;
+      const st = rawGet(`daeeun_stats${pfx}`, { solved: 0, totalSec: 0 });
+      const lv = calcSubjLv(st.solved || 0).lv;
+      const mark = uid === currentUser ? ' (현재 접속)' : '';
+      return `<div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:7px 10px; font-size:12.5px;">
+        <span><strong>👤 ${uid}${mark}</strong> · Lv.${lv}</span>
+        <span style="color:var(--muted);">총 <strong>${st.solved || 0}문제</strong> · ${fmtTime(st.totalSec || 0)}</span>
+      </div>`;
+    }).join('');
+  }
+
   const ml = document.getElementById('mistakeList');
   ml.innerHTML = state.mistakes.length ? state.mistakes.map(m => `<span class="mistake-chip">${m}</span>`).join('') : '<span style="font-size:13px; color:var(--muted);">아직 틀린 문제가 없어요!</span>';
 }
@@ -2873,6 +2928,52 @@ function resetTodayProgress() {
   state.todayKo = 0; state.todayMath = 0; state.todayEn = 0;
   lsSet('daeeun_today_ko', 0); lsSet('daeeun_today_math', 0); lsSet('daeeun_today_en', 0);
   renderHome(); closeParent();
+}
+
+function openAuthModal() {
+  document.getElementById('authIdInput').value = '';
+  document.getElementById('authPwInput').value = '';
+  document.getElementById('authMsg').textContent = '';
+  renderAuthChips();
+  document.getElementById('authModal').classList.add('open');
+}
+function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); }
+function renderAuthChips() {
+  const box = document.getElementById('authUserChips');
+  if (!box) return;
+  box.innerHTML = Object.keys(accounts).map(uid =>
+    `<button class="tool-btn" style="padding:5px 10px; font-size:12.5px; ${uid === currentUser ? 'background:#DBEAFE; border-color:#3B82F6; color:#1E40AF;' : ''}" onclick="pickAuthId('${uid}')">👤 ${uid}${accounts[uid].pw ? ' 🔒' : ''}</button>`
+  ).join('');
+}
+function pickAuthId(uid) {
+  document.getElementById('authIdInput').value = uid;
+  document.getElementById('authPwInput').value = '';
+  document.getElementById('authMsg').textContent = '';
+}
+function loginAccount() {
+  const id = (document.getElementById('authIdInput').value || '').trim();
+  const pw = (document.getElementById('authPwInput').value || '').trim();
+  if (!id) { document.getElementById('authMsg').textContent = '아이디를 입력해 주세요.'; return; }
+  if (!accounts[id]) { document.getElementById('authMsg').textContent = '없는 아이디예요. [새 계정 만들기]를 눌러 주세요.'; return; }
+  if ((accounts[id].pw || '') !== pw) { document.getElementById('authMsg').textContent = '비밀번호가 맞지 않아요.'; return; }
+  currentUser = id;
+  rawSet('daeeun_cur_user', id);
+  state = buildStateForUser();
+  closeAuthModal();
+  renderHome();
+}
+function registerAccount() {
+  const id = (document.getElementById('authIdInput').value || '').trim();
+  const pw = (document.getElementById('authPwInput').value || '').trim();
+  if (!id) { document.getElementById('authMsg').textContent = '만들 아이디를 입력해 주세요.'; return; }
+  if (accounts[id]) { document.getElementById('authMsg').textContent = '이미 있는 아이디예요. [로그인 / 전환]을 눌러 주세요.'; return; }
+  accounts[id] = { pw };
+  rawSet('daeeun_accounts', accounts);
+  currentUser = id;
+  rawSet('daeeun_cur_user', id);
+  state = buildStateForUser();
+  closeAuthModal();
+  renderHome();
 }
 
 function resetAllData() {
