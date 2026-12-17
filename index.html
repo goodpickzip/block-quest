@@ -3138,12 +3138,13 @@ document.getElementById('bgmToggle').onclick = () => {
 };
 
 // 40 Welcome Variations
-(function initWelcomeText() {
+function openWelcomeModal() {
   const hr = new Date().getHours();
   const timeGreet = hr < 11 ? '상쾌한 아침이야! ☀️' : (hr < 17 ? '신나는 오후야! 🌤️' : '멋진 저녁이야! 🌙');
-  const uName = currentUser || '친구';
+  const uName = currentUser || '대은이';
   const openings = [
-    timeGreet, `안녕, ${uName}! 반가워! 👋`, `오늘의 모험가 ${uName} 등장! 🚀`,
+    timeGreet, `안녕, ${uName}! 👋`, `반가워, ${uName}! 😊`, `어서 와, ${uName}! 🎉`,
+    `오늘도 왔구나, ${uName}! 🌟`, `화이팅, ${uName}! 💪`, `최고의 친구 ${uName}! 🏆`,
     `블록 히어로가 기다렸어, ${uName}! 🤖`, `반짝반짝 빛나는 ${uName} 안녕! ✨`
   ];
   const cheers = [
@@ -3155,24 +3156,33 @@ document.getElementById('bgmToggle').onclick = () => {
   const vCount = Number(lsGet('daeeun_visit_idx', 0));
   const o = openings[vCount % openings.length];
   const c = cheers[(vCount + Math.floor(vCount / openings.length)) % cheers.length];
+  document.getElementById('welcomeTitle').textContent = o;
+  document.getElementById('welcomeBody').innerHTML = `오늘도 <strong style="color:var(--blue-dark);">${getStudyTitle(uName)}</strong>에 온 걸 환영해!<br>${c}`;
+  document.getElementById('welcomeModal').classList.remove('hidden');
+}
+
+function playWelcomeVoice() {
+  const vIdx = Number(lsGet('daeeun_visit_idx', 0)) + 1;
+  lsSet('daeeun_visit_idx', vIdx);
+  if (currentUser === '대은이' || !currentUser) {
+    speak('WELCOME_' + (((vIdx - 1) % 4) + 1));
+  } else {
+    speak(`반가워요 ${currentUser}! 오늘도 신나는 학습 시작해요!`);
+  }
+}
+
+(function initWelcome(){
   if (!currentUser) {
     document.getElementById('welcomeModal').classList.add('hidden');
   } else {
-    document.getElementById('welcomeTitle').textContent = o;
-    document.getElementById('welcomeBody').innerHTML = `오늘도 <strong style="color:var(--blue-dark);">${getStudyTitle(uName)}</strong>에 온 걸 환영해!<br>${c}`;
+    openWelcomeModal();
   }
 })();
 
 document.getElementById('welcomeStartBtn').onclick = () => {
   document.getElementById('welcomeModal').classList.add('hidden');
-  const vIdx = Number(lsGet('daeeun_visit_idx', 0)) + 1;
-  lsSet('daeeun_visit_idx', vIdx);
-  if (currentUser === '대은이') {
-    speak('WELCOME_' + (((vIdx - 1) % 4) + 1));
-  } else {
-    speak(`반가워요 ${currentUser || '친구'}! 오늘도 신나는 학습 시작해요!`);
-  }
-  startBgm();
+  playWelcomeVoice();
+  setTimeout(startBgm, 2800);
 };
 
 /* ---------- Quiz Runner ---------- */
@@ -3754,6 +3764,8 @@ function loginAccount() {
   state = buildStateForUser();
   document.getElementById('authModal').classList.remove('open');
   renderHome();
+  openWelcomeModal();
+  playWelcomeVoice();
 }
 function registerAccount() {
   const id = (document.getElementById('authIdInput').value || '').trim();
@@ -3769,6 +3781,8 @@ function registerAccount() {
   syncPush();
   document.getElementById('authModal').classList.remove('open');
   renderHome();
+  openWelcomeModal();
+  playWelcomeVoice();
 }
 
 syncPull();
