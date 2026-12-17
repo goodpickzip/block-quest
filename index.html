@@ -1252,7 +1252,7 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">대은이네 학습지</div>
+          <div class="brand-title" id="brandTitle">대은이네 학습지</div>
           <div class="brand-sub" id="subHeader">오늘도 차근차근 10문제!</div>
         </div>
       </div>
@@ -1551,12 +1551,12 @@
       <button class="icon-btn" onclick="closeParent()">✕</button>
     </div>
     <div id="parentGate">
-      <p style="font-size:14px; color:var(--muted); margin-top:0;">아이의 오답을 확인하려면 어른 문제를 풀어 주세요.</p>
-      <div style="font-family:var(--font-title); font-size:24px; margin:10px 0;" id="gateQ">7 × 8 = ?</div>
-      <div style="display:flex; gap:8px;">
-        <input type="number" id="gateInput" placeholder="정답 입력" style="flex:1; padding:10px 12px; border:2px solid var(--border); border-radius:12px; font-size:16px;">
+      <p style="font-size:14px; color:var(--muted); margin-top:0;">부모님 관리자 비밀번호를 입력해 주세요.</p>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <input type="password" id="gateInput" placeholder="관리자 비밀번호 입력" style="flex:1; padding:10px 12px; border:2px solid var(--border); border-radius:12px; font-size:16px;">
         <button class="tool-btn primary" onclick="unlockParent()">확인</button>
       </div>
+      <div id="gateMsg" style="font-size:12.5px; color:#DC2626; font-weight:700; min-height:18px; margin-top:6px;"></div>
     </div>
     <div id="parentBody" style="display:none; max-height:70vh; overflow-y:auto;">
       <div class="result-stats" style="margin-top:0; grid-template-columns:repeat(2,1fr); gap:8px;">
@@ -1565,9 +1565,7 @@
         <div class="stat-box"><div class="stat-num" id="pTotal">0</div><div class="stat-lbl">누적 풀이 (오늘 <span id="pToday">0</span>)</div></div>
         <div class="stat-box"><div class="stat-num" id="pAcc">0%</div><div class="stat-lbl">평균 정답률</div></div>
       </div>
-      <div style="font-weight:800; font-size:14px; margin:12px 0 6px;">등록된 가족 계정별 현황</div>
-      <div id="pFamilyList" style="margin-bottom:14px; display:flex; flex-direction:column; gap:6px;"></div>
-      <div style="font-weight:800; font-size:14px; margin:12px 0 6px;">과목별 상세 현황</div>
+      <div style="font-weight:800; font-size:14px; margin:12px 0 6px;">과목별 상세 현황 (<span id="pCurUserName">대은이</span>)</div>
       <div id="pSubjectDetail" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:14px;"></div>
       <div style="font-weight:800; font-size:14px; margin-bottom:6px;">최근 학습 시간·세션 기록</div>
       <div id="pSessionLog" style="margin-bottom:14px; display:flex; flex-direction:column; gap:6px;"></div>
@@ -1575,6 +1573,22 @@
       <div id="mistakeList" style="margin-bottom:14px;"></div>
       <div style="font-weight:800; font-size:14px; margin-bottom:6px;">🎟️ 발급된 보상 교환권 관리</div>
       <div id="pCouponList" style="margin-bottom:16px; display:flex; flex-direction:column; gap:6px;"></div>
+      <div style="background:#F8FAFC; border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-bottom:14px;">
+        <div style="font-weight:900; font-size:14px; margin-bottom:8px;">⚙️ 환경설정 · 계정 및 보안</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <span style="font-size:13px;">현재 접속: <strong id="cfgUserLbl">대은이</strong></span>
+          <button class="tool-btn" style="padding:6px 10px; font-size:12px; color:#DC2626;" onclick="logoutAccount()">🚪 로그아웃</button>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <input type="password" id="newUserPwInput" placeholder="내 계정 새 비밀번호" style="flex:1; padding:8px 10px; border:1.5px solid var(--border); border-radius:10px; font-size:13px;">
+          <button class="tool-btn" style="padding:7px 10px; font-size:12px;" onclick="changeUserPw()">변경</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <input type="password" id="newAdminPwInput" placeholder="관리자(🔒) 새 비밀번호" style="flex:1; padding:8px 10px; border:1.5px solid var(--border); border-radius:10px; font-size:13px;">
+          <button class="tool-btn" style="padding:7px 10px; font-size:12px;" onclick="changeAdminPw()">변경</button>
+        </div>
+        <div id="cfgMsg" style="font-size:12px; font-weight:800; color:#059669; min-height:16px; margin-top:6px;"></div>
+      </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="tool-btn" onclick="resetTodayProgress()">오늘 진도만 초기화</button>
         <button class="tool-btn" style="color:#DC2626;" onclick="resetAllData()">전체 기록 초기화</button>
@@ -1623,19 +1637,21 @@
 <div class="modal-backdrop" id="authModal">
   <div class="modal-card">
     <div class="modal-head">
-      <div class="section-title">👤 학습자 로그인 · 계정 관리</div>
-      <button class="icon-btn" onclick="closeAuthModal()">✕</button>
+      <div class="section-title">👤 로그인 · 계정 전환</div>
+      <button class="icon-btn" id="authCloseBtn" onclick="closeAuthModal()">✕</button>
     </div>
-    <p style="font-size:13px; color:var(--muted); margin-top:0;">아이디별로 경험치·레벨·학습 시간이 따로 저장돼요.</p>
-    <div style="font-size:12px; font-weight:800; margin-bottom:6px;">등록된 계정 (눌러서 선택)</div>
-    <div id="authUserChips" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;"></div>
+    <div id="authCurRow" style="display:flex; justify-content:space-between; align-items:center; background:#EFF6FF; border:1.5px solid #93C5FD; border-radius:12px; padding:8px 12px; margin-bottom:10px; font-size:13px;">
+      <span>현재 접속: <strong id="authCurUserTxt">대은이</strong></span>
+      <button class="tool-btn" style="padding:4px 10px; font-size:12px; color:#DC2626;" onclick="logoutAccount()">🚪 로그아웃</button>
+    </div>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">아이디와 비밀번호를 입력해 접속하거나 새 계정을 만들면, 이름에 맞춰 학습지가 따로 저장돼요.</p>
     <div style="display:flex; flex-direction:column; gap:8px;">
-      <input type="text" id="authIdInput" placeholder="아이디 (예: 아빠, 엄마, 대은이)" style="padding:10px 12px; border:2px solid var(--border); border-radius:12px; font-size:15px;">
-      <input type="password" id="authPwInput" placeholder="비밀번호 (대은이는 비워둬도 돼요)" style="padding:10px 12px; border:2px solid var(--border); border-radius:12px; font-size:15px;">
+      <input type="text" id="authIdInput" placeholder="아이디 입력 (예: 대은이, 민준이)" style="padding:10px 12px; border:2px solid var(--border); border-radius:12px; font-size:15px;">
+      <input type="password" id="authPwInput" placeholder="비밀번호 입력" style="padding:10px 12px; border:2px solid var(--border); border-radius:12px; font-size:15px;">
     </div>
     <div id="authMsg" style="font-size:12.5px; color:#DC2626; font-weight:700; min-height:18px; margin-top:6px;"></div>
     <div style="display:flex; gap:8px; margin-top:8px;">
-      <button class="tool-btn primary" style="flex:1;" onclick="loginAccount()">로그인 / 전환</button>
+      <button class="tool-btn primary" style="flex:1;" onclick="loginAccount()">로그인</button>
       <button class="tool-btn" style="flex:1;" onclick="registerAccount()">새 계정 만들기</button>
     </div>
   </div>
@@ -1650,10 +1666,13 @@ function rawGet(k, def) {
 function rawSet(k, v) {
   try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
 }
-let accounts = rawGet('daeeun_accounts', { '대은이': { pw: '' } });
-if (!accounts['대은이']) { accounts['대은이'] = { pw: '' }; rawSet('daeeun_accounts', accounts); }
+let accounts = rawGet('daeeun_accounts', { '대은이': { pw: '170314' } });
+if (!accounts['대은이']) { accounts['대은이'] = { pw: '170314' }; rawSet('daeeun_accounts', accounts); }
+if (!accounts['대은이'].pw || accounts['대은이'].pw === '1234') { accounts['대은이'].pw = '170314'; rawSet('daeeun_accounts', accounts); }
+let adminPin = rawGet('daeeun_admin_pin', '123456');
+if (adminPin === '1234' || adminPin === '170314') { adminPin = '123456'; rawSet('daeeun_admin_pin', '123456'); }
 let currentUser = rawGet('daeeun_cur_user', '대은이');
-if (!accounts[currentUser]) { currentUser = '대은이'; rawSet('daeeun_cur_user', currentUser); }
+if (currentUser && !accounts[currentUser]) { currentUser = '대은이'; rawSet('daeeun_cur_user', currentUser); }
 
 function userKey(k) {
   return currentUser === '대은이' ? k : `${k}__${currentUser}`;
@@ -1706,7 +1725,7 @@ async function syncPull(silent = true) {
     if (!data || !data.ok || !data.users) return;
     Object.keys(data.users).forEach(uid => {
       const u = data.users[uid];
-      accounts[uid] = { pw: u.pw || '' };
+      accounts[uid] = { pw: (uid === '대은이' && (!u.pw || u.pw === '1234')) ? '170314' : (u.pw || '') };
       if (u.state && typeof u.state === 'object' && Object.keys(u.state).length > 0) {
         const pfx = uid === '대은이' ? '' : `__${uid}`;
         const localStats = rawGet(`daeeun_stats${pfx}`, { solved: 0 });
@@ -1719,7 +1738,6 @@ async function syncPull(silent = true) {
     rawSet('daeeun_accounts', accounts);
     state = buildStateForUser();
     renderHome();
-    if (!silent) renderAuthChips();
   } catch (e) {}
 }
 
@@ -2691,9 +2709,21 @@ function renderKingdomStage() {
   document.getElementById('expBar').style.width = `${Math.max(6, Math.round((lvInfo.cur / lvInfo.need) * 100))}%`;
 }
 
+function getStudyTitle(uid) {
+  const u = (uid || '').trim();
+  if (!u) return '우리네 학습지';
+  if (['아빠','엄마','아버지','어머니','할아버지','할머니','삼촌','이모','고모'].includes(u)) return `${u}의 학습지`;
+  return `${u}네 학습지`;
+}
 function renderHome() {
   const lbl = document.getElementById('curUserLbl');
-  if (lbl) lbl.textContent = currentUser;
+  if (lbl) lbl.textContent = currentUser || '로그인';
+  const bt = document.getElementById('brandTitle');
+  if (bt) bt.textContent = getStudyTitle(currentUser);
+  if (!currentUser) {
+    openAuthModal(true);
+    return;
+  }
   document.getElementById('starCount').textContent = state.stars;
   document.getElementById('streakNum').textContent = state.streak;
   document.getElementById('todayTotal').textContent = state.todayKo + state.todayMath + state.todayEn;
@@ -2796,27 +2826,33 @@ document.getElementById('bgmToggle').onclick = () => {
   const hr = new Date().getHours();
   const timeGreet = hr < 11 ? '상쾌한 아침이야, 대은아! ☀️' : (hr < 17 ? '신나는 오후야, 대은아! 🌤️' : '멋진 저녁이야, 대은아! 🌙');
   const openings = [
-    timeGreet, '안녕, 대은아! 반가워! 👋', '오늘의 모험가 대은이 등장! 🚀',
-    '블록 히어로가 기다렸어, 대은아! 🤖', '반짝반짝 빛나는 대은이 안녕! ✨'
+  const uName = currentUser || '친구';
+  const openings = [
+    timeGreet, `안녕, ${uName}! 반가워! 👋`, `오늘의 모험가 ${uName} 등장! 🚀`,
+    `블록 히어로가 기다렸어, ${uName}! 🤖`, `반짝반짝 빛나는 ${uName} 안녕! ✨`
   ];
   const cheers = [
     '오늘도 블록 퀘스트로 별 모으러 가자!', '한 문제씩 풀다 보면 어느새 실력 쑥쑥!',
     '오늘은 어떤 과목부터 정복해 볼까?', '10문제 깨고 화려한 트로피 받아 가자!',
-    '대은이만의 멋진 집중력을 보여 줘!', '차근차근 풀면 백 점도 문제없어!',
-    '재미있는 퀴즈가 대은이를 기다리고 있어!', '오늘도 칭찬 도장 쾅! 찍으러 출발하자!'
+    `${uName}만의 멋진 집중력을 보여 줘!`, '차근차근 풀면 백 점도 문제없어!',
+    `재미있는 퀴즈가 ${uName}를 기다리고 있어!`, '오늘도 칭찬 도장 쾅! 찍으러 출발하자!'
   ];
   const vCount = Number(lsGet('daeeun_visit_idx', 0));
   const o = openings[vCount % openings.length];
   const c = cheers[(vCount + Math.floor(vCount / openings.length)) % cheers.length];
   document.getElementById('welcomeTitle').textContent = o;
-  document.getElementById('welcomeBody').innerHTML = `오늘도 <strong style="color:var(--blue-dark);">대은이네 학습지</strong>에 온 걸 환영해!<br>${c}`;
+  document.getElementById('welcomeBody').innerHTML = `오늘도 <strong style="color:var(--blue-dark);">${getStudyTitle(uName)}</strong>에 온 걸 환영해!<br>${c}`;
 })();
 
 document.getElementById('welcomeStartBtn').onclick = () => {
   document.getElementById('welcomeModal').classList.add('hidden');
   const vIdx = Number(lsGet('daeeun_visit_idx', 0)) + 1;
   lsSet('daeeun_visit_idx', vIdx);
-  speak('WELCOME_' + (((vIdx - 1) % 4) + 1));
+  if (currentUser === '대은이') {
+    speak('WELCOME_' + (((vIdx - 1) % 4) + 1));
+  } else {
+    speak(`반가워요 ${currentUser || '친구'}! 오늘도 신나는 학습 시작해요!`);
+  }
   startBgm();
 };
 
@@ -3161,10 +3197,8 @@ function checkWriting() {
 /* ---------- Parent Modal ---------- */
 let gateAns = 56;
 document.getElementById('parentBtn').onclick = () => {
-  const a = rand(6, 9), b = rand(6, 9);
-  gateAns = a * b;
-  document.getElementById('gateQ').textContent = `${a} × ${b} = ?`;
   document.getElementById('gateInput').value = '';
+  document.getElementById('gateMsg').textContent = '';
   document.getElementById('parentGate').style.display = 'block';
   document.getElementById('parentBody').style.display = 'none';
   document.getElementById('parentModal').classList.add('open');
@@ -3180,11 +3214,20 @@ function fmtTime(sec) {
 }
 
 function unlockParent() {
-  if (Number(document.getElementById('gateInput').value) !== gateAns) {
-    sfxBad(); return;
+  const pin = (document.getElementById('gateInput').value || '').trim();
+  if (pin !== String(adminPin || '123456')) {
+    sfxBad();
+    document.getElementById('gateMsg').textContent = '비밀번호가 맞지 않아요.';
+    return;
   }
+  document.getElementById('gateMsg').textContent = '';
   document.getElementById('parentGate').style.display = 'none';
   document.getElementById('parentBody').style.display = 'block';
+  document.getElementById('pCurUserName').textContent = currentUser;
+  document.getElementById('cfgUserLbl').textContent = currentUser;
+  document.getElementById('cfgMsg').textContent = '';
+  document.getElementById('newUserPwInput').value = '';
+  document.getElementById('newAdminPwInput').value = '';
   document.getElementById('pTodayTime').textContent = fmtTime(state.todaySec || 0);
   document.getElementById('pTotalTime').textContent = fmtTime(state.stats.totalSec || 0);
   document.getElementById('pTotal').textContent = state.stats.solved || 0;
@@ -3213,23 +3256,39 @@ function unlockParent() {
       </div>`).join('')
     : '<span style="font-size:13px; color:var(--muted);">아직 완료한 학습 기록이 없어요.</span>';
 
-  const fl = document.getElementById('pFamilyList');
-  if (fl) {
-    fl.innerHTML = Object.keys(accounts).map(uid => {
-      const pfx = uid === '대은이' ? '' : `__${uid}`;
-      const st = rawGet(`daeeun_stats${pfx}`, { solved: 0, totalSec: 0 });
-      const lv = calcSubjLv(st.solved || 0).lv;
-      const mark = uid === currentUser ? ' (현재 접속)' : '';
-      return `<div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:7px 10px; font-size:12.5px;">
-        <span><strong>👤 ${uid}${mark}</strong> · Lv.${lv}</span>
-        <span style="color:var(--muted);">총 <strong>${st.solved || 0}문제</strong> · ${fmtTime(st.totalSec || 0)}</span>
-      </div>`;
-    }).join('');
-  }
-
   const ml = document.getElementById('mistakeList');
   ml.innerHTML = state.mistakes.length ? state.mistakes.map(m => `<span class="mistake-chip">${m}</span>`).join('') : '<span style="font-size:13px; color:var(--muted);">아직 틀린 문제가 없어요!</span>';
   renderParentCoupons();
+}
+
+function changeUserPw() {
+  const np = (document.getElementById('newUserPwInput').value || '').trim();
+  const msg = document.getElementById('cfgMsg');
+  if (!np) { msg.style.color = '#DC2626'; msg.textContent = '새 비밀번호를 입력해 주세요.'; return; }
+  accounts[currentUser] = { pw: np };
+  rawSet('daeeun_accounts', accounts);
+  syncPush();
+  document.getElementById('newUserPwInput').value = '';
+  msg.style.color = '#059669';
+  msg.textContent = `✅ ${currentUser} 계정 비밀번호가 변경됐어요!`;
+}
+
+function changeAdminPw() {
+  const np = (document.getElementById('newAdminPwInput').value || '').trim();
+  const msg = document.getElementById('cfgMsg');
+  if (!np) { msg.style.color = '#DC2626'; msg.textContent = '새 관리자 비밀번호를 입력해 주세요.'; return; }
+  adminPin = np;
+  rawSet('daeeun_admin_pin', np);
+  document.getElementById('newAdminPwInput').value = '';
+  msg.style.color = '#059669';
+  msg.textContent = '✅ 관리자(🔒) 비밀번호가 변경됐어요!';
+}
+
+function logoutAccount() {
+  closeParent();
+  currentUser = '';
+  rawSet('daeeun_cur_user', '');
+  openAuthModal(true);
 }
 
 function renderParentCoupons() {
@@ -3296,25 +3355,21 @@ function resetTodayProgress() {
   renderHome(); closeParent();
 }
 
-function openAuthModal() {
+function openAuthModal(forced = false) {
   document.getElementById('authIdInput').value = '';
   document.getElementById('authPwInput').value = '';
   document.getElementById('authMsg').textContent = '';
-  renderAuthChips();
+  const curRow = document.getElementById('authCurRow');
+  const closeBtn = document.getElementById('authCloseBtn');
+  if (curRow) curRow.style.display = currentUser ? 'flex' : 'none';
+  if (closeBtn) closeBtn.style.display = (forced || !currentUser) ? 'none' : 'grid';
+  const curTxt = document.getElementById('authCurUserTxt');
+  if (curTxt) curTxt.textContent = currentUser || '';
   document.getElementById('authModal').classList.add('open');
 }
-function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); }
-function renderAuthChips() {
-  const box = document.getElementById('authUserChips');
-  if (!box) return;
-  box.innerHTML = Object.keys(accounts).map(uid =>
-    `<button class="tool-btn" style="padding:5px 10px; font-size:12.5px; ${uid === currentUser ? 'background:#DBEAFE; border-color:#3B82F6; color:#1E40AF;' : ''}" onclick="pickAuthId('${uid}')">👤 ${uid}${accounts[uid].pw ? ' 🔒' : ''}</button>`
-  ).join('');
-}
-function pickAuthId(uid) {
-  document.getElementById('authIdInput').value = uid;
-  document.getElementById('authPwInput').value = '';
-  document.getElementById('authMsg').textContent = '';
+function closeAuthModal() {
+  if (!currentUser) return;
+  document.getElementById('authModal').classList.remove('open');
 }
 function loginAccount() {
   const id = (document.getElementById('authIdInput').value || '').trim();
@@ -3325,21 +3380,22 @@ function loginAccount() {
   currentUser = id;
   rawSet('daeeun_cur_user', id);
   state = buildStateForUser();
-  closeAuthModal();
+  document.getElementById('authModal').classList.remove('open');
   renderHome();
 }
 function registerAccount() {
   const id = (document.getElementById('authIdInput').value || '').trim();
   const pw = (document.getElementById('authPwInput').value || '').trim();
   if (!id) { document.getElementById('authMsg').textContent = '만들 아이디를 입력해 주세요.'; return; }
-  if (accounts[id]) { document.getElementById('authMsg').textContent = '이미 있는 아이디예요. [로그인 / 전환]을 눌러 주세요.'; return; }
+  if (!pw) { document.getElementById('authMsg').textContent = '비밀번호를 입력해 주세요.'; return; }
+  if (accounts[id]) { document.getElementById('authMsg').textContent = '이미 있는 아이디예요. [로그인]을 눌러 주세요.'; return; }
   accounts[id] = { pw };
   rawSet('daeeun_accounts', accounts);
   currentUser = id;
   rawSet('daeeun_cur_user', id);
   state = buildStateForUser();
   syncPush();
-  closeAuthModal();
+  document.getElementById('authModal').classList.remove('open');
   renderHome();
 }
 
